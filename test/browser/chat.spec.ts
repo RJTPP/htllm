@@ -988,6 +988,47 @@ test.describe('phone layout', () => {
     });
   }
 
+  test('drawer slides with a fading backdrop and respects reduced motion', async ({ page }) => {
+    await seed(page);
+    await page.evaluate(() => {
+      document.addEventListener('transitionstart', (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        const drawer = target.closest('#mobile-navigation');
+        if (!drawer) return;
+        const phase = drawer.hasAttribute('data-visible') ? 'opening' : 'closing';
+        if (event.propertyName === 'transform' && target.matches('.phone-drawer-body')) {
+          document.documentElement.dataset.drawerPanel = phase;
+        }
+        if (event.propertyName === 'opacity' && target.matches('.phone-drawer-backdrop')) {
+          document.documentElement.dataset.drawerBackdrop = phase;
+        }
+      });
+    });
+
+    const navigation = page.getByRole('button', { name: 'Open navigation' });
+    const drawer = page.getByRole('dialog', { name: 'App navigation' });
+    const close = drawer.getByRole('button', { name: 'Close navigation' });
+    const root = page.locator('html');
+
+    await navigation.tap();
+    await expect(root).toHaveAttribute('data-drawer-panel', 'opening');
+    await expect(root).toHaveAttribute('data-drawer-backdrop', 'opening');
+    await close.tap();
+    await expect(root).toHaveAttribute('data-drawer-panel', 'closing');
+    await expect(root).toHaveAttribute('data-drawer-backdrop', 'closing');
+    await expect(drawer).toBeHidden();
+    await expect(navigation).toBeFocused();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await navigation.tap();
+    await expect(drawer.locator('.phone-drawer-body')).toHaveCSS('transition-duration', '0s');
+    await expect(close).toBeFocused();
+    await close.tap();
+    await expect(drawer).toBeHidden();
+    await expect(navigation).toBeFocused();
+  });
+
   test('drawer stays available without WebGPU and desktop keeps its rail', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     await page.goto('app');

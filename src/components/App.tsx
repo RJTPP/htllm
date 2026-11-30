@@ -837,14 +837,14 @@ export default function App() {
     [threads, updateThread, deleteFolder],
   );
 
-  const sidebar = (
+  const renderSidebar = (dismiss: (after: () => void) => void = (after) => after()) => (
     <Sidebar
       phone={phone}
       threads={threads}
       folders={folders}
       activeId={activeThreadId}
-      onSelect={(id) => { selectThread(id); setPage('chat'); setDrawerOpen(false); }}
-      onNew={() => { setDrawerOpen(false); void handleCreateThread(); }}
+      onSelect={(id) => dismiss(() => { selectThread(id); setPage('chat'); })}
+      onNew={() => dismiss(() => { void handleCreateThread(); })}
       onDelete={deleteThread}
       onRename={updateThreadTitle}
       onMoveThread={handleMoveThread}
@@ -905,7 +905,7 @@ export default function App() {
           <div className="flex-1 flex min-h-0">
             {page === 'chat' && (
               <>
-                {!phone && <div className="md:static md:z-auto md:flex">{sidebar}</div>}
+                {!phone && <div className="md:static md:z-auto md:flex">{renderSidebar()}</div>}
                 <ChatPage
                   phone={phone}
                   onManageConnections={() => { setSettingsTab('tools'); setModal('settings'); }}
@@ -969,11 +969,11 @@ export default function App() {
       {phone && drawerOpen && (
         <MobileDrawer
           page={page}
-          onNavigate={(next) => { setPage(next); setDrawerOpen(false); }}
-          onSettings={() => { setDrawerOpen(false); setModal('settings'); }}
+          onNavigate={setPage}
+          onSettings={() => setModal('settings')}
           onClose={() => setDrawerOpen(false)}
         >
-          {sidebar}
+          {renderSidebar}
         </MobileDrawer>
       )}
 
