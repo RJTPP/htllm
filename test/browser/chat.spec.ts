@@ -1029,6 +1029,36 @@ test.describe('phone layout', () => {
     await expect(navigation).toBeFocused();
   });
 
+  test('Chat is always available in the drawer and returns to the active conversation', async ({ page }) => {
+    await seed(page, true);
+    const navigation = page.getByRole('button', { name: 'Open navigation' });
+    const drawer = page.getByRole('dialog', { name: 'App navigation' });
+    const chat = drawer.getByRole('button', { name: 'Chat', exact: true });
+    const composer = page.getByRole('textbox', { name: 'Message', exact: true });
+
+    await composer.fill('Keep this draft');
+    await navigation.tap();
+    await expect(chat).toHaveAttribute('aria-current', 'page');
+    await chat.tap();
+    await expect(drawer).toBeHidden();
+    await expect(composer).toHaveValue('Keep this draft');
+
+    for (const [destination, heading] of [['Knowledge', 'Your documents'], ['Storage', 'Storage']]) {
+      await navigation.tap();
+      await drawer.getByRole('button', { name: destination, exact: true }).tap();
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await navigation.tap();
+      await expect(chat).toBeVisible();
+      await expect(chat).not.toHaveAttribute('aria-current', 'page');
+      await chat.tap();
+      await expect(composer).toBeVisible();
+    }
+
+    await navigation.tap();
+    await expect(chat).toHaveAttribute('aria-current', 'page');
+    await expect(drawer.getByRole('button', { name: /Fixture chat/ }).first()).toHaveAttribute('aria-current', 'true');
+  });
+
   test('drawer stays available without WebGPU and desktop keeps its rail', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     await page.goto('app');

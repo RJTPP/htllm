@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Database, HardDrive, Settings, X } from 'lucide-react';
+import { Database, HardDrive, MessageCircle, Settings, X } from 'lucide-react';
 import type { NavPage } from './NavRail';
 
 // A browser can skip transitionend when a transition gets interrupted.
@@ -90,9 +90,9 @@ export function MobileDrawer({ page, onNavigate, onSettings, onClose, children }
             <X size={18} />
           </button>
         </header>
-        {page !== 'chat' && (
-          <button className="phone-drawer-link" onClick={() => dismiss(() => onNavigate('chat'))}><ArrowLeft size={16} /> Back to chat</button>
-        )}
+        <button className="phone-drawer-link" aria-current={page === 'chat' ? 'page' : undefined} onClick={() => dismiss(() => onNavigate('chat'))}>
+          <MessageCircle size={16} /> Chat
+        </button>
         <button className="phone-drawer-link" aria-current={page === 'knowledge' ? 'page' : undefined} onClick={() => dismiss(() => onNavigate('knowledge'))}>
           <Database size={16} /> Knowledge
         </button>
