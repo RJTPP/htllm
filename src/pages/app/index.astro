@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import App from '../../components/App';
+import '../../styles/phone.css';
 ---
 
-<BaseLayout title="htllm">
+<BaseLayout title="htllm" fitViewport>
   <App client:only="react" />
 </BaseLayout>

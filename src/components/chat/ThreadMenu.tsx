@@ -52,7 +52,7 @@ export function ThreadMenu({
         type="button"
         onClick={() => setMenuOpen((o) => !o)}
         title="Thread options"
-        className={`flex items-center justify-center w-7 h-7 border border-line bg-surface/80 backdrop-blur-sm transition-colors ${
+        className={`phone-min-height flex items-center justify-center w-7 h-7 border border-line bg-surface/80 backdrop-blur-sm transition-colors ${
           menuOpen ? 'text-accent border-accent/50' : 'text-mute hover:text-text'
         }`}
       >

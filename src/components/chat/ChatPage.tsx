@@ -26,6 +26,7 @@ function isNearBottom(el: HTMLDivElement) {
 }
 
 export function ChatPage({
+  phone,
   thread,
   messages,
   budget,
@@ -64,6 +65,7 @@ export function ChatPage({
   blockedNotice,
   onManageConnections,
 }: {
+  phone: boolean;
   onChangeAgent: (patch: Partial<Thread>) => void;
   toolsCapable: boolean;
   toolsUnavailableReason?: string;
@@ -235,13 +237,15 @@ export function ChatPage({
     <div className="flex flex-col h-full min-h-0 flex-1 min-w-0 relative">
       {/* Floating per-thread menu — system prompt lives here now instead
           of a permanent bar above the messages. */}
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+      <div className={phone
+        ? 'phone-chat-toolbar relative z-10 shrink-0 flex justify-end items-center gap-2 px-3 border-b border-line'
+        : 'absolute top-3 right-3 z-10 flex items-center gap-1.5'}>
         {workspace && (
           <button
             onClick={() => setPanel(panel ? null : { tab: 'files' })}
             aria-label="Workspace files"
             aria-pressed={!!panel}
-            className={`inline-flex items-center gap-1 px-2 py-1 border font-mono text-[11px] transition-colors bg-bg focus-visible:outline focus-visible:outline-accent ${panel ? 'border-accent/60 text-accent' : 'border-line text-mute hover:text-text'}`}
+            className={`phone-min-height inline-flex items-center gap-1 px-2 py-1 border font-mono text-[11px] transition-colors bg-bg focus-visible:outline focus-visible:outline-accent ${panel ? 'border-accent/60 text-accent' : 'border-line text-mute hover:text-text'}`}
           >
             <FolderOpen size={12} /> files
           </button>
@@ -396,6 +400,7 @@ export function ChatPage({
         </button>
       )}
       <Composer
+        phone={phone}
         toolControls={thread && <AgentControls mode={thread.mode ?? 'chat'} thread={thread} libraryId={ragLibraryId} libraries={libraries} onSelectLibrary={onChangeRagLibrary} onNewLibrary={onNewLibrary} capable={toolsCapable} unavailableReason={toolsUnavailableReason} busy={generating} onChange={onChangeAgent} onManageConnections={onManageConnections} />}
         modelReady={modelReady}
         model={loadedModelId}

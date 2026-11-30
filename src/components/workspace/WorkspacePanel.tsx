@@ -39,7 +39,7 @@ export function WorkspacePanel({ threadId, libraryName, refreshKey, view, onView
   onNewLibrary: () => void;
 }) {
   return (
-    <aside aria-label="Workspace files" className="absolute inset-y-0 right-0 z-30 w-full sm:w-[420px] shadow-2xl xl:static xl:z-auto xl:w-[440px] xl:shrink-0 xl:shadow-none flex flex-col min-h-0 border-l border-line bg-bg">
+    <aside aria-label="Workspace files" className="phone-workspace-panel absolute inset-y-0 right-0 z-30 w-full sm:w-[420px] shadow-2xl xl:static xl:z-auto xl:w-[440px] xl:shrink-0 xl:shadow-none flex flex-col min-h-0 border-l border-line bg-bg">
       {view.tab === 'files'
         ? <FilesList threadId={threadId} libraryName={libraryName} refreshKey={refreshKey} onOpen={(fileId) => onView({ tab: 'file', fileId })} onClose={onClose} />
         : <FileView fileId={view.fileId} version={view.version} refreshKey={refreshKey} onVersion={(version) => onView({ ...view, version })} onBack={() => onView({ tab: 'files' })} onClose={onClose} onNewLibrary={onNewLibrary} />}
@@ -51,7 +51,7 @@ function PanelHeader({ children, onClose }: { children: React.ReactNode; onClose
   return (
     <div className="flex items-center gap-2 px-3 h-11 border-b border-line shrink-0">
       <div className="flex-1 min-w-0 flex items-center gap-2">{children}</div>
-      <button onClick={onClose} aria-label="Close workspace panel" className="p-1 text-mute hover:text-text focus-visible:outline focus-visible:outline-accent"><X size={14} /></button>
+      <button onClick={onClose} aria-label="Close workspace panel" className="phone-hit-target p-1 text-mute hover:text-text focus-visible:outline focus-visible:outline-accent"><X size={14} /></button>
     </div>
   );
 }
@@ -121,7 +121,7 @@ function FileView({ fileId, version, refreshKey, onVersion, onBack, onClose, onN
   }, [fileId, refreshKey]);
   if (file === undefined) return <PanelHeader onClose={onClose}><span className="font-mono text-[11px] text-mute">Loading…</span></PanelHeader>;
   if (file === null) return <>
-    <PanelHeader onClose={onClose}><button onClick={onBack} aria-label="Back to files" className="p-1 text-mute hover:text-text"><ArrowLeft size={14} /></button><span className="font-mono text-[11px] text-mute">File not found</span></PanelHeader>
+    <PanelHeader onClose={onClose}><button onClick={onBack} aria-label="Back to files" className="phone-hit-target p-1 text-mute hover:text-text"><ArrowLeft size={14} /></button><span className="font-mono text-[11px] text-mute">File not found</span></PanelHeader>
     <p className="p-4 font-mono text-[11px] text-mute">This file was deleted with its chat or is no longer available.</p>
   </>;
   const current = Math.min(Math.max(1, version ?? file.version), file.version);
@@ -132,7 +132,7 @@ function FileView({ fileId, version, refreshKey, onVersion, onBack, onClose, onN
   const name = file.path.split('/').pop() ?? file.path;
   return <>
     <PanelHeader onClose={onClose}>
-      <button onClick={onBack} aria-label="Back to files" className="p-1 text-mute hover:text-text focus-visible:outline focus-visible:outline-accent"><ArrowLeft size={14} /></button>
+      <button onClick={onBack} aria-label="Back to files" className="phone-hit-target p-1 text-mute hover:text-text focus-visible:outline focus-visible:outline-accent"><ArrowLeft size={14} /></button>
       <span className="font-mono text-[12px] text-text truncate" title={file.path}>{name}</span>
     </PanelHeader>
     <div className="flex items-center gap-2 px-3 py-2 border-b border-line font-mono text-[10px] text-mute shrink-0">

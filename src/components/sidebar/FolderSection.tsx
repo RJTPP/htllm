@@ -1,6 +1,6 @@
 import { useState, useEffect, memo, type ReactNode } from 'react';
 import type { Folder } from '../../providers/types';
-import { ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronRight, Ellipsis, Trash2 } from 'lucide-react';
 
 /**
  * A collapsible sidebar section for one folder. The threads themselves are
@@ -13,6 +13,7 @@ export const FolderSection = memo(function FolderSection({
   onToggle,
   onRename,
   onDelete,
+  onMore,
   children,
 }: {
   folder: Folder;
@@ -22,6 +23,7 @@ export const FolderSection = memo(function FolderSection({
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   children: ReactNode;
+  onMore?: (opener: HTMLButtonElement) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(folder.name);
@@ -37,6 +39,26 @@ export const FolderSection = memo(function FolderSection({
     onRename(folder.id, draft.trim() || folder.name);
     setEditing(false);
   };
+
+  if (onMore) {
+    return (
+      <div>
+        <div className="flex items-center">
+          <button type="button" aria-expanded={!collapsed} onClick={onToggle}
+            className="phone-min-height min-w-0 flex-1 flex items-center gap-2 px-2 text-left">
+            <ChevronRight size={14} className={`shrink-0 text-mute ${collapsed ? '' : 'rotate-90'}`} />
+            <span className="min-w-0 truncate font-mono text-xs">{folder.name}</span>
+            <span className="text-xs text-mute">{count}</span>
+          </button>
+          <button type="button" aria-label={`More actions for folder ${folder.name}`} className="phone-hit text-mute"
+            onClick={(event) => onMore(event.currentTarget)}>
+            <Ellipsis size={17} />
+          </button>
+        </div>
+        {!collapsed && <div className="ml-3 pl-2 border-l border-line">{children}</div>}
+      </div>
+    );
+  }
 
   return (
     <div>

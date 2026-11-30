@@ -299,7 +299,7 @@ async function seed(page: Page, agent = false) {
     await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); }); db.close();
   }, agent);
   await page.reload();
-  await expect(page.getByPlaceholder('Type a message — / for commands & templates, Enter to send')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toBeVisible();
 }
 test('the landing page opens the app under the site base path, and every request stays under it', async ({ page, baseURL }) => {
   const base = new URL(baseURL!);
@@ -949,25 +949,222 @@ test('fonts are self-hosted: no third-party requests on load, and Geist renders'
   expect(loaded).toContain('Geist');
   expect(external.filter((host) => /google|gstatic/.test(host))).toEqual([]);
 });
-test('on a phone-sized window the chat list is a drawer and the chat keeps the width', async ({ page }) => {
-  await seed(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  const composer = page.getByPlaceholder('Message…');
-  await expect(composer).toBeVisible();
-  expect((await composer.boundingBox())!.width).toBeGreaterThan(150);
-  const newChat = page.getByRole('button', { name: 'new chat' });
-  await expect(newChat).toBeHidden();
-  await page.getByRole('button', { name: 'Open chat list' }).click();
-  await expect(newChat).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(newChat).toBeHidden();
-  await page.getByRole('button', { name: 'Open chat list' }).click();
-  await page.getByText('Fixture chat').first().click();
-  await expect(newChat).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.getByRole('button', { name: 'Open chat list' })).toBeHidden();
-  await expect(newChat).toBeVisible();
+test.describe('phone layout', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  for (const [width, height] of [[320, 568], [390, 844], [412, 915], [844, 390]]) {
+    test(`drawer and Workspace composer fit ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await seed(page, true);
+      const composer = page.getByRole('textbox', { name: 'Message', exact: true });
+      const navigation = page.getByRole('button', { name: 'Open navigation' });
+      const drawer = page.getByRole('dialog', { name: 'App navigation' });
+      const send = page.getByRole('button', { name: 'Send', exact: true });
+      const field = (await composer.boundingBox())!;
+      expect(field.width).toBeGreaterThanOrEqual(Math.max(280, width - 65));
+      const target = (await send.boundingBox())!;
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
+      expect(target.x + target.width).toBeLessThanOrEqual(width);
+      await expect(composer).toHaveCSS('font-size', '16px');
+
+      await composer.fill('First line');
+      await composer.press('End');
+      await composer.press('Enter');
+      await expect(composer).toHaveValue('First line\n');
+      await navigation.tap();
+      await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(drawer.getByRole('button', { name: 'Settings' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(navigation).toBeFocused();
+      await navigation.tap();
+      await page.touchscreen.tap(width - 4, 32);
+      await expect(drawer).toBeHidden();
+      await expect(navigation).toBeFocused();
+      await expect(composer).toHaveValue('First line\n');
+      await expect(page.getByRole('button', { name: 'Workspace files' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+
+  test('drawer stays available without WebGPU and desktop keeps its rail', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
+    await page.goto('app');
+    await expect(page.getByRole('heading', { name: 'WebGPU is not available' })).toBeVisible();
+    const navigation = page.getByRole('button', { name: 'Open navigation' });
+    await navigation.tap();
+    const drawer = page.getByRole('dialog', { name: 'App navigation' });
+    await drawer.getByRole('button', { name: 'Storage' }).tap();
+    await expect(page.getByRole('heading', { name: 'Storage', exact: true })).toBeVisible();
+    await navigation.tap();
+    await drawer.getByRole('button', { name: 'Settings' }).tap();
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await expect(settings).toBeVisible();
+    await settings.getByRole('button', { name: 'esc' }).tap();
+    await expect(navigation).toBeFocused();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(navigation).toBeHidden();
+    await expect(page.getByRole('navigation').getByRole('button', { name: 'Knowledge' })).toBeVisible();
+  });
+
+  test('touch chat and folder actions move, rename and confirm Workspace deletion', async ({ page }) => {
+    await seed(page, true);
+    await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const request = indexedDB.open('htllm'); request.onsuccess = () => resolve(request.result);
+      });
+      const tx = db.transaction(['folders', 'workspaceFiles'], 'readwrite');
+      tx.objectStore('folders').put({ id: 'research-folder', name: 'Research', createdAt: 1, updatedAt: 1 });
+      tx.objectStore('workspaceFiles').put({ id: 'existing', threadId: 'fixture-thread', path: '/uploads/brief.txt',
+        kind: 'upload', text: 'Brief', version: 1, createdAt: 1, updatedAt: 1 });
+      await new Promise<void>((resolve) => { tx.oncomplete = () => resolve(); }); db.close();
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Open navigation' }).tap();
+    const drawer = page.getByRole('dialog', { name: 'App navigation' });
+    const more = drawer.getByRole('button', { name: 'More actions for Fixture chat', exact: true });
+    await more.tap();
+    await drawer.getByRole('button', { name: 'Move to folder' }).tap();
+    await drawer.getByRole('button', { name: 'Research', exact: true }).tap();
+    await more.tap();
+    await drawer.getByRole('button', { name: 'Rename', exact: true }).tap();
+    await drawer.getByLabel('Chat name').fill('Phone notes');
+    await drawer.getByRole('button', { name: 'Save name' }).tap();
+    const renamed = drawer.getByRole('button', { name: 'More actions for Phone notes', exact: true });
+    await renamed.tap();
+    await drawer.getByRole('button', { name: 'Delete', exact: true }).tap();
+    await expect(drawer.getByText(/also deletes 1 Workspace file/)).toBeVisible();
+    await drawer.getByRole('button', { name: 'Back to actions' }).tap();
+    await drawer.getByRole('button', { name: 'Back to chats' }).tap();
+    await expect(renamed).toBeFocused();
+    await drawer.getByRole('button', { name: 'More actions for folder Research' }).tap();
+    await drawer.getByRole('button', { name: 'Rename', exact: true }).tap();
+    await drawer.getByLabel('Folder name').fill('Reading');
+    await drawer.getByRole('button', { name: 'Save name' }).tap();
+    await expect(drawer.getByRole('button', { name: 'More actions for folder Reading' })).toBeVisible();
+    await renamed.tap();
+    await drawer.getByRole('button', { name: 'Delete', exact: true }).tap();
+    await drawer.getByRole('button', { name: 'Delete chat', exact: true }).tap();
+    await expect(renamed).toBeHidden();
+  });
+
+  test('keyboard viewport, attachments, streaming lock and Workspace files', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await seed(page, true);
+    const composer = page.getByRole('textbox', { name: 'Message', exact: true });
+    const attach = page.getByRole('button', { name: 'Attach', exact: true });
+    await attach.tap();
+    const [workspaceChooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: 'Upload to Workspace' }).tap(),
+    ]);
+    expect(await workspaceChooser.element().getAttribute('aria-label')).toBe('Workspace file upload');
+    await workspaceChooser.setFiles({ name: 'phone-notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Some workspace notes.') });
+    await expect(page.getByText('phone-notes.txt', { exact: true })).toBeVisible();
+
+    await attach.tap();
+    const [imageChooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: 'Add image to message' }).tap(),
+    ]);
+    expect(await imageChooser.element().getAttribute('aria-label')).toBe('Message image upload');
+    await imageChooser.setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQTLgAAAHHAULt2q+sAAAAAElFTkSuQmCC', 'base64',
+    ) });
+    await expect(page.getByRole('button', { name: 'Remove image 1' })).toBeVisible();
+
+    await composer.fill(Array(28).fill('Line of the phone draft').join('\n'));
+    const send = page.getByRole('button', { name: 'Send', exact: true });
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 285 });
+      window.visualViewport?.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(async () => {
+      const box = (await send.boundingBox())!;
+      return box.y + box.height;
+    }).toBeLessThanOrEqual(285);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(composer).toHaveValue(/Line of the phone draft/);
+    await expect(page.getByRole('button', { name: 'Remove image 1' })).toBeVisible();
+    await page.evaluate(() => { Reflect.deleteProperty(window.visualViewport!, 'height'); });
+
+    let release: () => void = () => {};
+    const hold = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('https://fixture.test/v1/chat/completions', async (route) => {
+      await hold;
+      await route.fulfill({ contentType: 'text/event-stream', body: 'data: {"choices":[{"delta":{"content":"Phone reply."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n' });
+    });
+    try {
+      await send.tap();
+      await expect(page.getByRole('button', { name: 'stop', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Open navigation' }).tap();
+      const drawer = page.getByRole('dialog', { name: 'App navigation' });
+      await expect(drawer.getByRole('button', { name: 'new chat' })).toBeDisabled();
+      await expect(drawer.getByRole('button', { name: /Fixture chat/, exact: false }).first()).toBeDisabled();
+      await drawer.getByRole('button', { name: 'Close navigation' }).tap();
+    } finally {
+      release();
+    }
+
+    await expect(page.getByText('Phone reply.', { exact: true })).toBeVisible();
+    const edit = page.getByTitle('Edit message').first();
+    await expect(edit).toBeVisible();
+    await expect(edit.locator('..')).toHaveCSS('opacity', '1');
+    await page.getByRole('button', { name: 'Workspace files' }).tap();
+    const files = page.getByRole('complementary', { name: 'Workspace files' });
+    expect((await files.boundingBox())?.width).toBe(844);
+    await files.getByRole('button', { name: /phone-notes.txt/ }).tap();
+    await expect(files.getByText('Some workspace notes.', { exact: true })).toBeVisible();
+    await files.getByRole('button', { name: 'Back to files' }).tap();
+    await files.getByRole('button', { name: 'Close workspace panel' }).tap();
+    await expect(composer).toBeVisible();
+  });
+
+  test('Knowledge switches libraries and restores a long list after preview and removal', async ({ page }) => {
+    await seed(page);
+    await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const request = indexedDB.open('htllm'); request.onsuccess = () => resolve(request.result);
+      });
+      const tx = db.transaction('documents', 'readwrite');
+      for (let i = 0; i < 40; i++) {
+        const filename = `mobile-report-${i.toString().padStart(2, '0')}.txt`;
+        tx.objectStore('documents').put({ id: filename, libraryId: 'fixture-library', filename, mimeType: 'text/plain', sizeBytes: 8,
+          chunkCount: 0, createdAt: i, extractedText: 'Some text' });
+      }
+      await new Promise<void>((resolve) => { tx.oncomplete = () => resolve(); }); db.close();
+    });
+    await page.getByRole('button', { name: 'Open navigation' }).tap();
+    await page.getByRole('dialog', { name: 'App navigation' }).getByRole('button', { name: 'Knowledge' }).tap();
+    await expect(page.getByRole('button', { name: 'Documents', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Switch library' }).tap();
+    await page.getByRole('dialog', { name: 'Switch library' }).getByRole('button', { name: /Fixture library/ }).tap();
+    await page.getByRole('button', { name: 'Add documents', exact: true }).tap();
+    const uploader = page.getByRole('dialog', { name: 'Add documents', exact: true });
+    await expect(uploader).toBeVisible();
+    await uploader.getByRole('button', { name: 'esc' }).tap();
+    const doc = page.getByRole('button', { name: /mobile-report-07.txt/ });
+    await doc.scrollIntoViewIfNeeded();
+    const list = page.locator('.phone-knowledge > div').first();
+    const position = await list.evaluate((element) => element.scrollTop);
+    expect(position).toBeGreaterThan(400);
+    await doc.tap();
+    const preview = page.getByRole('region', { name: 'Document preview' });
+    const back = preview.getByRole('button', { name: 'Back to documents' });
+    await expect(back).toBeFocused();
+    await back.tap();
+    await expect(doc).toBeFocused();
+    expect(await list.evaluate((element) => element.scrollTop)).toBe(position);
+    await doc.tap();
+    await preview.getByRole('button', { name: 'remove', exact: true }).tap();
+    await expect(doc).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Your documents' })).toBeFocused();
+    await list.evaluate((element) => { element.scrollTop = 0; });
+    await page.getByRole('button', { name: 'Search', exact: true }).tap();
+    await expect(page.getByRole('button', { name: 'Add documents', exact: true })).toBeVisible();
+    expect(await list.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  });
 });
 test('run_js runs model-written code in the QuickJS worker under the production CSP', async ({ page }) => {
   const violations: string[] = [];
