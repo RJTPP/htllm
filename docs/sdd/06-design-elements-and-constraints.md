@@ -175,7 +175,8 @@
 - **Component:** `App`
 - **Responsibility:**
   - page switching (chat, knowledge, storage) and the thread list;
-  - the drawer on narrow windows;
+  - the phone layout (`usePhoneLayout`): a navigation drawer instead of the rail and
+    sidebar, and a composer that stays above the on-screen keyboard;
   - the model picker, settings and command palette;
   - the mode chooser on empty chats;
   - the thread-switch lock during generation.
