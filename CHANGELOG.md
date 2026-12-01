@@ -4,7 +4,7 @@ All notable changes to htllm are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-01
 
 ### Changed
 
@@ -80,4 +80,5 @@ The first public release. Everything below is new.
 - **Hosting:** at `https://htllm.rjtpp.com`, on its own origin, and as an offline zip
   for any static server.
 
+[1.1.0]: https://github.com/RJTPP/htllm/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RJTPP/htllm/releases/tag/v1.0.0
