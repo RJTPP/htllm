@@ -4,6 +4,18 @@ All notable changes to htllm are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-01
+
+### Added
+
+- **Version in the app:** Settings → About shows the app version, linked to its release
+  notes. It's fixed at build time; the app never checks for updates on its own.
+
+### Changed
+
+- **About tab:** the description of supported models now matches what ships (it still
+  listed other model servers as coming next).
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed
@@ -80,5 +92,6 @@ The first public release. Everything below is new.
 - **Hosting:** at `https://htllm.rjtpp.com`, on its own origin, and as an offline zip
   for any static server.
 
+[1.1.1]: https://github.com/RJTPP/htllm/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RJTPP/htllm/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RJTPP/htllm/releases/tag/v1.0.0

@@ -8,6 +8,7 @@ import { Badge } from '../ui/Badge';
 import { Dot } from '../ui/Dot';
 import { ParamControls } from '../providers/ParamControls';
 import { RepositoryLink } from '../ui/RepositoryLink';
+import { APP_VERSION, releaseUrl } from '../../lib/app-version';
 import { ProviderLogo } from '../ui/ProviderLogo';
 import { ImportExport } from './ImportExport';
 import { ProviderConfig } from './ProviderConfig';
@@ -673,14 +674,20 @@ export function SettingsModal({
           <RepositoryLink />
           <div className="font-mono text-[11px] border-t border-line pt-3 space-y-1">
             <div>
-              <span className="text-mute">runtime</span> · WebLLM · WebGPU
+              <span className="text-mute">version</span> ·{' '}
+              {APP_VERSION === 'dev' ? <span className="text-text">dev</span> : (
+                <a href={releaseUrl()} target="_blank" rel="noopener noreferrer"
+                  className="text-text underline decoration-line underline-offset-2 hover:text-accent">
+                  v{APP_VERSION}
+                </a>
+              )}
             </div>
             <div>
-              <span className="text-mute">storage</span> · IndexedDB (local only)
+              <span className="text-mute">models</span> · in-browser (WebLLM, WebGPU) or OpenAI-compatible
+              servers (LM Studio, Ollama, OpenRouter…)
             </div>
             <div>
-              <span className="text-mute">providers</span> · WebLLM now · Ollama / LM Studio /
-              OpenAI-compatible next
+              <span className="text-mute">storage</span> · IndexedDB (this browser only)
             </div>
           </div>
 

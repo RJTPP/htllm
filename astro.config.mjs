@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwind from '@astrojs/tailwind';
 import staticCspHashes from './scripts/csp.mjs';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
   // The hosted copy, on its own origin (a dedicated subdomain, not a path on rjtpp.com).
@@ -16,6 +17,8 @@ export default defineConfig({
     staticCspHashes(),
   ],
   vite: {
+    // The app version, fixed at build time (Settings → About). No runtime lookup.
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     worker: {
       format: 'es',
     },

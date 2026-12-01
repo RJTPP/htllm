@@ -335,6 +335,9 @@ test('the landing page opens the app under the site base path, and every request
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByRole('button', { name: 'About', exact: true }).click();
   await expect(dialog.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/RJTPP/htllm');
+  // The build injects the package.json version; it links to that release.
+  const version = (await import('../../package.json', { with: { type: 'json' } })).default.version;
+  await expect(dialog.getByRole('link', { name: `v${version}`, exact: true })).toHaveAttribute('href', `https://github.com/RJTPP/htllm/releases/tag/v${version}`);
   expect(outside).toEqual([]);
 });
 test('HTTP chat works without WebGPU and sanitizes output under production CSP', async ({ page }) => {
