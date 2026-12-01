@@ -21,7 +21,7 @@
     "@astrojs/tailwind": "6.0.2",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@lobehub/icons-static-svg": "1.90.0",
-    "@mlc-ai/web-llm": "0.2.83",
+    "@mlc-ai/web-llm": "0.2.89",
     "@modelcontextprotocol/client": "2.2.0",
     "astro": "5.7.13",
     "dompurify": "3.4.16",
