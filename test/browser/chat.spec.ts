@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// Layout can report a 44 px box as 43.99997 px; compare sizes to 0.01 px.
+const px = (value: number) => Math.round(value * 100) / 100;
 test('saved citations render inline, activity follows the model, and code retains safe colors', async ({ page }) => {
   await seed(page, true);
   await page.evaluate(async () => {
@@ -984,9 +986,9 @@ test.describe('phone layout', () => {
       const field = (await composer.boundingBox())!;
       expect(field.width).toBeGreaterThanOrEqual(Math.max(280, width - 65));
       const target = (await send.boundingBox())!;
-      expect(target.width).toBeGreaterThanOrEqual(44);
-      expect(target.height).toBeGreaterThanOrEqual(44);
-      expect(target.x + target.width).toBeLessThanOrEqual(width);
+      expect(px(target.width)).toBeGreaterThanOrEqual(44);
+      expect(px(target.height)).toBeGreaterThanOrEqual(44);
+      expect(px(target.x + target.width)).toBeLessThanOrEqual(width);
       await expect(composer).toHaveCSS('font-size', '16px');
 
       await composer.fill('First line');
@@ -1107,8 +1109,8 @@ test.describe('phone layout', () => {
     await expect(settings).toBeVisible();
     const closeSettings = settings.getByRole('button', { name: 'Close', exact: true });
     const closeBox = (await closeSettings.boundingBox())!;
-    expect(closeBox.width).toBeGreaterThanOrEqual(44);
-    expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    expect(px(closeBox.width)).toBeGreaterThanOrEqual(44);
+    expect(px(closeBox.height)).toBeGreaterThanOrEqual(44);
     const tabHeights = await settings.locator('.phone-settings-tabs > button').evaluateAll((buttons) =>
       new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size,
     );
