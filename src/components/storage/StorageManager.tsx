@@ -98,7 +98,7 @@ function ConfirmButton({
           setConfirming(false);
           onConfirm();
         }}
-        className="flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-err/60 text-err hover:bg-err/10 transition-colors"
+        className="phone-min-height phone-storage-action flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-err/60 text-err hover:bg-err/10 transition-colors"
       >
         <AlertTriangle size={11} /> {confirmLabel}
       </button>
@@ -108,7 +108,7 @@ function ConfirmButton({
   return (
     <button
       onClick={() => setConfirming(true)}
-      className={`flex items-center gap-1 font-mono text-[10px] px-2 py-1 border transition-colors ${
+      className={`phone-min-height phone-storage-action flex items-center gap-1 font-mono text-[10px] px-2 py-1 border transition-colors ${
         tone === 'danger'
           ? 'border-err/40 text-err/70 hover:text-err hover:border-err/60'
           : 'border-line text-mute hover:text-text'
@@ -241,9 +241,9 @@ export function StorageManager({
 
   return (
     <div className="flex-1 grid-bg overflow-y-auto">
-      <div className="max-w-2xl mx-auto px-6 py-8 space-y-8">
+      <div className="phone-storage-wrap max-w-2xl mx-auto px-6 py-8 space-y-8">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="font-mono text-lg font-medium tracking-tight">Storage</h1>
             <p className="text-[12px] text-mute mt-1">
@@ -253,7 +253,7 @@ export function StorageManager({
           <button
             onClick={refresh}
             disabled={loading}
-            className="flex items-center gap-1.5 font-mono text-[10px] px-2.5 py-1.5 border border-line text-mute hover:text-text disabled:opacity-40"
+            className="phone-min-height phone-storage-action flex items-center gap-1.5 font-mono text-[10px] px-2.5 py-1.5 border border-line text-mute hover:text-text disabled:opacity-40"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> refresh
           </button>
@@ -276,7 +276,7 @@ export function StorageManager({
 
         {/* Model weight caches */}
         <div className="border border-line bg-surface/40 p-4 space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="phone-card-header flex items-center gap-2">
             <Package size={14} className="text-accent" />
             <span className="font-mono text-[11px] text-text/80">Model Weights</span>
             <span className="ml-auto font-mono text-[10px] text-mute">
@@ -293,7 +293,7 @@ export function StorageManager({
               {cachedModels.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
+                  className="phone-storage-row flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
                 >
                   <div className="min-w-0">
                     <div className="font-mono text-[11px] text-text truncate">
@@ -331,7 +331,7 @@ export function StorageManager({
                 {cacheEntries.map((entry) => (
                   <div
                     key={entry.cacheName}
-                    className="flex items-center justify-between py-1 px-2 border border-line/30 bg-bg/30"
+                    className="phone-storage-row flex items-center justify-between py-1 px-2 border border-line/30 bg-bg/30"
                   >
                     <div className="min-w-0">
                       <div className="font-mono text-[10px] text-text/70 truncate">
@@ -357,7 +357,7 @@ export function StorageManager({
         {/* Knowledge base documents (Phase 3 RAG). Always shown; the
             empty state hints at where docs come from. */}
         <div className="border border-line bg-surface/40 p-4 space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="phone-card-header flex items-center gap-2">
             <FileText size={14} className="text-accent" />
             <span className="font-mono text-[11px] text-text/80">Documents</span>
             <span className="ml-auto font-mono text-[10px] text-mute">
@@ -376,7 +376,7 @@ export function StorageManager({
               {documents.map((d) => (
                 <div
                   key={d.id}
-                  className="flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
+                  className="phone-storage-row flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
                 >
                   <div className="min-w-0">
                     <div className="font-mono text-[11px] text-text truncate">
@@ -404,7 +404,7 @@ export function StorageManager({
             different embedding model. */}
         {embeddingIndexes.length > 0 && (
           <div className="border border-line bg-surface/40 p-4 space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="phone-card-header flex items-center gap-2">
               <Sparkles size={14} className="text-accent" />
               <span className="font-mono text-[11px] text-text/80">
                 Embedding indexes
@@ -420,7 +420,7 @@ export function StorageManager({
               {embeddingIndexes.map((idx) => (
                 <div
                   key={idx.modelId}
-                  className="flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
+                  className="phone-storage-row flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
                 >
                   <div className="min-w-0">
                     <div className="font-mono text-[11px] text-text truncate">
@@ -450,7 +450,7 @@ export function StorageManager({
 
         {/* IndexedDB stores */}
         <div className="border border-line bg-surface/40 p-4 space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="phone-card-header flex items-center gap-2">
             <Database size={14} className="text-accent" />
             <span className="font-mono text-[11px] text-text/80">IndexedDB</span>
             <span className="ml-auto font-mono text-[10px] text-mute">
@@ -462,9 +462,9 @@ export function StorageManager({
             {storeStats.map((store) => (
               <div
                 key={store.name}
-                className="flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
+                className="phone-storage-row flex items-center justify-between py-1.5 px-2 border border-line/40 bg-bg/40"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-[11px] text-text/80">
                     {STORE_LABELS[store.name] ?? store.name}
                   </span>
@@ -496,7 +496,7 @@ export function StorageManager({
         {/* Full reset pointer */}
         <div className="text-center font-mono text-[10px] text-mute/60 py-2">
           Need to wipe everything?{' '}
-          <button onClick={onOpenSettings} className="text-mute hover:text-text underline underline-offset-2">
+          <button onClick={onOpenSettings} className="phone-inline-action text-mute hover:text-text underline underline-offset-2">
             Settings → About → Reset
           </button>
         </div>

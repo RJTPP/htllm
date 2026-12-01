@@ -1,0 +1,423 @@
+.app-shell[data-phone-layout] {
+  position: relative;
+  top: var(--phone-top, 0);
+  height: var(--phone-height, 100dvh);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+body:has(.app-shell[data-phone-layout]) {
+  overflow: hidden;
+}
+
+[data-phone-layout] :is(.phone-hit, .phone-hit-target, .phone-min-height, .phone-model-slot button) {
+  min-height: 44px;
+}
+
+[data-phone-layout] :is(.phone-hit, .phone-hit-target) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+
+[data-phone-layout] :is(.phone-hit, .phone-drawer-link):focus-visible {
+  outline: 1px solid rgb(var(--accent));
+  outline-offset: -2px;
+}
+
+[data-phone-layout] .phone-model-slot,
+[data-phone-layout] .phone-model-slot button,
+[data-phone-layout] .phone-model-slot button div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.phone-drawer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+}
+
+.phone-drawer::backdrop {
+  background: transparent;
+}
+
+.phone-drawer-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100% - 24px), 360px);
+  height: 100%;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+  transform: translateX(-100%);
+  transition: transform 140ms ease-in;
+  @apply border-r border-line bg-bg;
+}
+
+.phone-drawer[data-visible] .phone-drawer-body {
+  transform: translateX(0);
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.phone-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 65%);
+  opacity: 0;
+  transition: opacity 140ms ease-in;
+}
+
+.phone-drawer[data-visible] .phone-drawer-backdrop {
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-drawer-body,
+  .phone-drawer-backdrop,
+  .phone-drawer[data-visible] :is(.phone-drawer-body, .phone-drawer-backdrop) {
+    transition: none;
+  }
+}
+
+.phone-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.phone-drawer-link:hover,
+.phone-drawer-link[aria-current='page'] {
+  background: rgb(var(--accent) / 8%);
+}
+
+.phone-drawer-link:disabled {
+  opacity: 0.5;
+}
+
+[data-phone-layout] .phone-text-field {
+  font-size: 16px;
+}
+
+[data-phone-layout] .phone-composer-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'images images images images'
+    'notice notice notice notice'
+    'draft draft draft draft'
+    'attach tools options send'
+    'status status status status';
+  align-items: center;
+  max-width: none;
+  padding: 0.5rem 0.75rem 0.625rem;
+}
+
+[data-phone-layout] :is(.phone-composer-main, .phone-composer-row, .phone-composer-footer, .phone-composer-controls) {
+  display: contents;
+}
+
+[data-phone-layout] .phone-composer-images {
+  grid-area: images;
+}
+
+[data-phone-layout] .phone-composer-notice {
+  grid-area: notice;
+  overflow-wrap: anywhere;
+}
+
+[data-phone-layout] :is(.phone-composer-images, .phone-composer-notice) {
+  max-height: min(4rem, calc(var(--phone-height, 100dvh) * 0.16));
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+[data-phone-keyboard-compact] :is(.phone-chat-toolbar, .phone-composer-status) {
+  display: none;
+}
+
+[data-phone-keyboard-compact] :is(.phone-composer-images, .phone-composer-notice) {
+  max-height: calc(var(--phone-height, 100dvh) * 0.1);
+}
+
+[data-phone-layout] .phone-composer-draft {
+  grid-area: draft;
+  width: 100%;
+  min-width: 0;
+  max-height: clamp(38px, calc(var(--phone-height, 100dvh) * 0.25), 180px);
+  margin-bottom: 0.375rem;
+  font-size: 16px;
+}
+
+.phone-composer-attach {
+  grid-area: attach;
+  margin-right: 0.375rem;
+}
+
+[data-phone-layout] .phone-composer-tools {
+  grid-area: tools;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+[data-phone-layout] .phone-composer-tools button {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-composer-tools button svg {
+  flex-shrink: 0;
+}
+
+.phone-composer-options {
+  grid-area: options;
+  margin: 0 0.375rem;
+}
+
+[data-phone-layout] .phone-composer-send {
+  grid-area: send;
+  min-width: 44px;
+}
+
+[data-phone-layout] .phone-send-label {
+  display: inline;
+}
+
+[data-phone-layout] .phone-composer-status {
+  grid-area: status;
+  justify-content: space-between;
+  min-width: 0;
+  margin-top: 0.25rem;
+  color: #a3a3a3;
+  font: 10px / 1.25 'JetBrains Mono', monospace;
+  overflow-wrap: anywhere;
+}
+
+.phone-composer-popover {
+  position: absolute;
+  bottom: 100%;
+  left: 0.75rem;
+  z-index: 25;
+  min-width: 14rem;
+  max-width: calc(100% - 1.5rem);
+  max-height: min(12rem, calc(var(--phone-height, 100dvh) * 0.6));
+  overflow-y: auto;
+  @apply border border-line-hi bg-surface;
+}
+
+.phone-composer-popover-options {
+  left: auto;
+  right: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 12px;
+}
+
+.phone-composer-popover-options button {
+  min-height: 44px;
+}
+
+[data-phone-layout] .phone-message-actions {
+  opacity: 1;
+}
+
+[data-phone-layout] .phone-message-actions button {
+  min-height: 44px;
+}
+
+[data-phone-layout] .phone-workspace-panel {
+  width: 100%;
+}
+
+.phone-knowledge input {
+  min-width: 0;
+  font-size: 16px;
+}
+
+/* Chat empty state, message list, and thread menu */
+[data-phone-layout] .phone-empty-wrap {
+  padding: 0.75rem;
+}
+
+[data-phone-layout] .phone-empty-section {
+  padding: 0.875rem 1rem;
+}
+
+[data-phone-layout] .phone-empty-steps {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-phone-layout] .phone-empty-steps > div {
+  padding: 0.625rem 1rem;
+}
+
+[data-phone-layout] .phone-empty-steps > div + div {
+  border-left-width: 0;
+  border-top: 1px solid #262626;
+}
+
+[data-phone-layout] .phone-empty-modes {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-phone-layout] .phone-message-list {
+  padding: 1rem 0.75rem;
+}
+
+[data-phone-layout] .phone-scroll-bottom {
+  bottom: 8.5rem;
+  width: 44px;
+  height: 44px;
+}
+
+[data-phone-layout] .phone-thread-menu-popover {
+  min-width: 13.5rem;
+}
+
+[data-phone-layout] .phone-thread-menu-popover button {
+  white-space: nowrap;
+}
+
+/* Modals (portaled to document.body with data-phone-layout) */
+[data-phone-layout].phone-modal-overlay {
+  padding:
+    max(0.5rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+}
+
+[data-phone-layout] .phone-modal-dialog {
+  max-height: calc(100dvh - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+}
+
+[data-phone-layout] .phone-modal-dialog:is([data-stable-height], :has(.phone-tabbed-modal)) {
+  height: calc(100dvh - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  max-height: none;
+}
+
+[data-phone-layout] .phone-modal-header {
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+}
+
+[data-phone-layout].phone-modal-overlay :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) {
+  font-size: 16px;
+}
+
+/* Horizontally scrollable tab & filter chip strips with right-edge fade cue */
+[data-phone-layout] .phone-scroll-strip-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+[data-phone-layout] .phone-scroll-strip-wrap.sticky,
+[data-phone-layout] .phone-scroll-strip-wrap.phone-settings-tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0a0a0a;
+}
+
+[data-phone-layout] .phone-scroll-strip-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 1px;
+  width: 1.75rem;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(10 10 10 / 0%), #0a0a0a);
+}
+
+[data-phone-layout] .phone-scroll-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-right: 1.5rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-phone-layout] .phone-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+[data-phone-layout] .phone-chip-strip > button {
+  flex-shrink: 0;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-model-filters {
+  position: static;
+  padding: 0.75rem 0.75rem 0;
+}
+
+[data-phone-layout] .phone-settings-tabs > button {
+  flex-shrink: 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-segmented > button {
+  min-height: 44px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-wrap-row {
+  flex-wrap: wrap;
+}
+
+/* Storage page */
+[data-phone-layout] .phone-storage-wrap {
+  padding: 0.75rem;
+}
+
+[data-phone-layout] .phone-storage-wrap > * + * {
+  margin-top: 1rem;
+}
+
+[data-phone-layout] .phone-card-header {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+[data-phone-layout] .phone-storage-row {
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+}
+
+[data-phone-layout] .phone-storage-action {
+  flex-shrink: 0;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+[data-phone-layout] .phone-inline-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+}

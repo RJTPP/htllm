@@ -11,6 +11,7 @@ import type {
   Library,
 } from '../providers/types';
 import { getProvider, getWebLLMProvider, getHttpProviders } from '../providers/registry';
+import { usePhoneKeyboard, usePhoneLayout } from '../hooks/usePhoneLayout';
 import { useSystem } from '../hooks/useSystem';
 import { useThreads } from '../hooks/useThreads';
 import { useFolders } from '../hooks/useFolders';
@@ -42,6 +43,7 @@ import { createContextualizer, type Contextualizer } from '../lib/contextualizer
 import { loadCalibration } from '../lib/token-calibration';
 import { detectReasoning, defaultEffort } from '../lib/reasoning';
 import { NavRail, type NavPage } from './nav/NavRail';
+import { MobileDrawer } from './nav/MobileDrawer';
 import { SystemStats } from './system/SystemStats';
 import { ModelSlot } from './system/ModelSlot';
 import { useLibraries } from '../hooks/useLibraries';
@@ -99,14 +101,13 @@ export default function App() {
   const [templates, setTemplates] = useState<PromptTemplate[]>([]);
   const [page, setPage] = useState<NavPage>('chat');
   const [modal, setModal] = useState<ModalId>(null);
-  // Below 768 px the chat list is a slide-out drawer instead of a fixed column.
+  const phone = usePhoneLayout();
+  const shellRef = useRef<HTMLDivElement>(null);
+  usePhoneKeyboard(shellRef, phone);
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => {
-    if (!drawerOpen) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [drawerOpen]);
+    if (!phone) setDrawerOpen(false);
+  }, [phone]);
   const [defaultSystemPrompt, setDefaultSystemPromptState] = useState(DEFAULT_SYSTEM_PROMPT);
   const [defaultLibraryId, setDefaultLibraryIdState] = useState<string | null>(null);
   const [rememberLastLibrary, setRememberLastLibraryState] = useState(false);
@@ -480,6 +481,7 @@ export default function App() {
   // starts a new chat.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (drawerOpen) return;
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.code === 'KeyK') {
         e.preventDefault();
         setModal((m) => (m === 'palette' ? null : 'palette'));
@@ -490,7 +492,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [handleCreateThread]);
+  }, [drawerOpen, handleCreateThread]);
 
   const commands: Command[] = useMemo(() => {
     // Only build the full command list when the palette is open.
@@ -835,24 +837,44 @@ export default function App() {
     [threads, updateThread, deleteFolder],
   );
 
+  const renderSidebar = (dismiss: (after: () => void) => void = (after) => after()) => (
+    <Sidebar
+      phone={phone}
+      threads={threads}
+      folders={folders}
+      activeId={activeThreadId}
+      onSelect={(id) => dismiss(() => { selectThread(id); setPage('chat'); })}
+      onNew={() => dismiss(() => { void handleCreateThread(); })}
+      onDelete={deleteThread}
+      onRename={updateThreadTitle}
+      onMoveThread={handleMoveThread}
+      onCreateFolder={createFolder}
+      onRenameFolder={renameFolder}
+      onDeleteFolder={handleDeleteFolder}
+      locked={generating}
+    />
+  );
+
   return (
-    <div className="h-screen flex overflow-hidden bg-bg text-text font-sans">
-      <NavRail page={page} setPage={setPage} onOpenSettings={() => setModal('settings')} />
+    <div ref={shellRef} data-phone-layout={phone || undefined} className="app-shell h-screen flex overflow-hidden bg-bg text-text font-sans">
+      {!phone && <NavRail page={page} setPage={setPage} onOpenSettings={() => setModal('settings')} />}
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="reveal reveal-1 border-b border-line bg-bg px-3 md:px-4 py-2 flex items-center gap-3 md:gap-4">
-          {page === 'chat' && (
+          {phone && (
             <button
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open chat list"
+              onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setDrawerOpen(true); }}
+              aria-label="Open navigation"
+              aria-haspopup="dialog"
+              aria-controls={drawerOpen ? 'mobile-navigation' : undefined}
               aria-expanded={drawerOpen}
-              className="md:hidden p-1.5 border border-line text-mute hover:text-text"
+              className="phone-hit border border-line text-mute hover:text-text"
             >
               <Menu size={16} />
             </button>
           )}
-          {system && <div className="hidden md:flex"><SystemStats system={system} compact /></div>}
-          <div className="ml-auto flex items-center gap-2">
+          {!phone && system && <div className="hidden md:flex"><SystemStats system={system} compact /></div>}
+          <div className="ml-auto flex items-center gap-2 phone-model-slot">
             {/* EmbeddingSlot was removed in 3f.8 — each library now owns
                 its embedding model, so a global "active embed model"
                 indicator was misleading. The composer KnowledgeChip
@@ -883,24 +905,9 @@ export default function App() {
           <div className="flex-1 flex min-h-0">
             {page === 'chat' && (
               <>
-                <div className={`${drawerOpen ? 'fixed inset-0 z-40 flex' : 'hidden'} md:static md:z-auto md:flex`}>
-                <Sidebar
-                  threads={threads}
-                  folders={folders}
-                  activeId={activeThreadId}
-                  onSelect={(id) => { selectThread(id); setDrawerOpen(false); }}
-                  onNew={() => { setDrawerOpen(false); void handleCreateThread(); }}
-                  onDelete={deleteThread}
-                  onRename={updateThreadTitle}
-                  onMoveThread={handleMoveThread}
-                  onCreateFolder={createFolder}
-                  onRenameFolder={renameFolder}
-                  onDeleteFolder={handleDeleteFolder}
-                  locked={generating}
-                />
-                {drawerOpen && <button aria-label="Close chat list" onClick={() => setDrawerOpen(false)} className="flex-1 bg-black/60 md:hidden" />}
-                </div>
+                {!phone && <div className="md:static md:z-auto md:flex">{renderSidebar()}</div>}
                 <ChatPage
+                  phone={phone}
                   onManageConnections={() => { setSettingsTab('tools'); setModal('settings'); }}
                   toolsCapable={toolSupport.support.supported}
                   onChangeMode={(mode) => void handleChangeMode(mode)}
@@ -942,7 +949,7 @@ export default function App() {
               </>
             )}
             {page === 'knowledge' && (
-              <KnowledgePage getContextualizer={getContextualizer} />
+              <KnowledgePage phone={phone} getContextualizer={getContextualizer} />
             )}
             {page === 'storage' && (
                   <StorageManager
@@ -958,6 +965,17 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {phone && drawerOpen && (
+        <MobileDrawer
+          page={page}
+          onNavigate={setPage}
+          onSettings={() => setModal('settings')}
+          onClose={() => setDrawerOpen(false)}
+        >
+          {renderSidebar}
+        </MobileDrawer>
+      )}
 
       <ModelPicker
         open={modal === 'picker'}

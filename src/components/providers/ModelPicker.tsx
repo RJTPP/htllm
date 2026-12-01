@@ -204,7 +204,7 @@ export function ModelPicker({
         </div>
       ) : (
         <div className="h-full overflow-y-auto">
-          <div className="px-4 pt-3 border-b border-line space-y-3 sticky top-0 bg-bg z-10">
+          <div className="phone-model-filters px-4 pt-3 border-b border-line space-y-3 sticky top-0 bg-bg z-10">
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-mute">
                 <Search size={15} />
@@ -217,25 +217,27 @@ export function ModelPicker({
                 className="w-full bg-surface border border-line focus:border-accent/60 focus:outline-none pl-9 pr-3 py-2 text-[13px]"
               />
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                onClick={() => setFamily(null)}
-                className={`px-3 py-1.5 border text-[12px] transition-colors ${
-                  family === null
-                    ? 'border-accent/60 bg-accent/10 text-text'
-                    : 'border-line text-mute hover:text-text'
-                }`}
-              >
-                All
-              </button>
-              {families.map((f) => (
-                <FamilyChip
-                  key={f}
-                  family={f}
-                  active={family === f}
-                  onClick={() => setFamily(family === f ? null : f)}
-                />
-              ))}
+            <div className="phone-scroll-strip-wrap">
+              <div className="phone-scroll-strip phone-chip-strip flex flex-wrap gap-1.5">
+                <button
+                  onClick={() => setFamily(null)}
+                  className={`px-3 py-1.5 border text-[12px] transition-colors ${
+                    family === null
+                      ? 'border-accent/60 bg-accent/10 text-text'
+                      : 'border-line text-mute hover:text-text'
+                  }`}
+                >
+                  All
+                </button>
+                {families.map((f) => (
+                  <FamilyChip
+                    key={f}
+                    family={f}
+                    active={family === f}
+                    onClick={() => setFamily(family === f ? null : f)}
+                  />
+                ))}
+              </div>
             </div>
             <div className="flex items-center justify-between pb-3">
               <label className="flex items-center gap-2 font-mono text-[11px] text-mute cursor-pointer">
