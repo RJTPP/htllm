@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useLayoutEffect } from 'react';
-import { ArrowLeft, Ellipsis, Search, FileText, Plus, Upload, Sparkles, Trash2, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronsUpDown, Ellipsis, Search, FileText, Plus, Upload, Sparkles, Trash2, Loader2 } from 'lucide-react';
 import { useKnowledge, type ContextualizerFactory } from '../../hooks/useKnowledge';
 import { DEFAULT_LIBRARY_ID } from '../../data/db';
 import { Modal } from '../ui/Modal';
@@ -145,12 +145,15 @@ export function KnowledgePage({
           <div ref={phoneList} className={phonePreview ? 'hidden' : 'flex-1 min-h-0 min-w-0 overflow-y-auto px-3 py-3 space-y-3'}>
             <h1 ref={listHeading} tabIndex={-1} className="font-mono text-base">Your documents</h1>
             <div className="flex items-center gap-2 min-w-0">
-              <button type="button" className="phone-min-height min-w-0 flex-1 border border-line px-3 py-1 text-left"
+              <button type="button" className="phone-min-height min-w-0 flex-1 flex items-center justify-between gap-2 border border-line px-3 py-1 text-left"
                 aria-label="Switch library" onClick={() => setLibraryPickerOpen(true)}>
-                <span className="block truncate font-mono text-sm">{activeLibrary?.name ?? 'Choose a library'}</span>
-                {activeLibrary && <span className="block truncate font-mono text-[11px] text-mute">
-                  {activeLibrary.embeddingModelId || 'No embedding model'}
-                </span>}
+                <span className="min-w-0">
+                  <span className="block truncate font-mono text-sm">{activeLibrary?.name ?? 'Choose a library'}</span>
+                  {activeLibrary && <span className="block truncate font-mono text-[11px] text-mute">
+                    {activeLibrary.embeddingModelId || 'No embedding model'}
+                  </span>}
+                </span>
+                <ChevronsUpDown size={15} className="shrink-0 text-mute" aria-hidden="true" />
               </button>
               <button type="button" className="phone-hit border border-line" aria-label="Library actions" aria-haspopup="dialog"
                 onClick={() => { setActionError(''); setLibraryActionsOpen(true); }}>
@@ -160,7 +163,7 @@ export function KnowledgePage({
             <div className="flex flex-wrap gap-2">
               <TabButton icon={<FileText size={13} />} label="Documents" active={phoneTab === 'documents'} onClick={() => setPhoneTab('documents')} />
               <TabButton icon={<Search size={13} />} label="Search" active={phoneTab === 'search'} onClick={() => setPhoneTab('search')} />
-              <button type="button" className="phone-min-height flex items-center gap-1 border border-accent/60 px-2 text-xs text-accent"
+              <button type="button" className="phone-min-height ml-auto flex items-center gap-1 border border-accent/60 px-2.5 text-xs text-accent"
                 onClick={() => setAddDocsOpen(true)}><Upload size={14} /> Add documents</button>
             </div>
             <EmbeddingProgress progress={knowledge.progress} />
@@ -493,7 +496,7 @@ function DocumentsColumn({
             onClick={onAdd}
             className="w-full px-3 py-6 font-mono text-[10px] text-mute text-center hover:bg-surface2/50 hover:text-text transition-colors"
           >
-            empty — click to add documents
+            {phone ? 'empty — tap to add documents' : 'empty — click to add documents'}
           </button>
         ) : (
           docs.map(({ doc, status, embeddedChunks }) => {

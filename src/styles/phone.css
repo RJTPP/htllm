@@ -125,7 +125,7 @@ body:has(.app-shell[data-phone-layout]) {
     'status status status status';
   align-items: center;
   max-width: none;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem 0.625rem;
 }
 
 [data-phone-layout] :is(.phone-composer-main, .phone-composer-row, .phone-composer-footer, .phone-composer-controls) {
@@ -252,4 +252,172 @@ body:has(.app-shell[data-phone-layout]) {
 .phone-knowledge input {
   min-width: 0;
   font-size: 16px;
+}
+
+/* Chat empty state, message list, and thread menu */
+[data-phone-layout] .phone-empty-wrap {
+  padding: 0.75rem;
+}
+
+[data-phone-layout] .phone-empty-section {
+  padding: 0.875rem 1rem;
+}
+
+[data-phone-layout] .phone-empty-steps {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-phone-layout] .phone-empty-steps > div {
+  padding: 0.625rem 1rem;
+}
+
+[data-phone-layout] .phone-empty-steps > div + div {
+  border-left-width: 0;
+  border-top: 1px solid #262626;
+}
+
+[data-phone-layout] .phone-empty-modes {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-phone-layout] .phone-message-list {
+  padding: 1rem 0.75rem;
+}
+
+[data-phone-layout] .phone-scroll-bottom {
+  bottom: 8.5rem;
+  width: 44px;
+  height: 44px;
+}
+
+[data-phone-layout] .phone-thread-menu-popover {
+  min-width: 13.5rem;
+}
+
+[data-phone-layout] .phone-thread-menu-popover button {
+  white-space: nowrap;
+}
+
+/* Modals (portaled to document.body with data-phone-layout) */
+[data-phone-layout].phone-modal-overlay {
+  padding:
+    max(0.5rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+}
+
+[data-phone-layout] .phone-modal-dialog {
+  max-height: calc(100dvh - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+}
+
+[data-phone-layout] .phone-modal-dialog:is([data-stable-height], :has(.phone-tabbed-modal)) {
+  height: calc(100dvh - max(1rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  max-height: none;
+}
+
+[data-phone-layout] .phone-modal-header {
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+}
+
+[data-phone-layout].phone-modal-overlay :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) {
+  font-size: 16px;
+}
+
+/* Horizontally scrollable tab & filter chip strips with right-edge fade cue */
+[data-phone-layout] .phone-scroll-strip-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+[data-phone-layout] .phone-scroll-strip-wrap.sticky,
+[data-phone-layout] .phone-scroll-strip-wrap.phone-settings-tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0a0a0a;
+}
+
+[data-phone-layout] .phone-scroll-strip-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 1px;
+  width: 1.75rem;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(10 10 10 / 0%), #0a0a0a);
+}
+
+[data-phone-layout] .phone-scroll-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-right: 1.5rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-phone-layout] .phone-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+[data-phone-layout] .phone-chip-strip > button {
+  flex-shrink: 0;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-model-filters {
+  position: static;
+  padding: 0.75rem 0.75rem 0;
+}
+
+[data-phone-layout] .phone-settings-tabs > button {
+  flex-shrink: 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-segmented > button {
+  min-height: 44px;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
+[data-phone-layout] .phone-wrap-row {
+  flex-wrap: wrap;
+}
+
+/* Storage page */
+[data-phone-layout] .phone-storage-wrap {
+  padding: 0.75rem;
+}
+
+[data-phone-layout] .phone-storage-wrap > * + * {
+  margin-top: 1rem;
+}
+
+[data-phone-layout] .phone-card-header {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+[data-phone-layout] .phone-storage-row {
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+}
+
+[data-phone-layout] .phone-storage-action {
+  flex-shrink: 0;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+[data-phone-layout] .phone-inline-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
 }

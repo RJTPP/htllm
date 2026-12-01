@@ -148,7 +148,7 @@ export function ChatPage({
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el || !shouldStickToBottomRef.current) return;
+    if (!el || !shouldStickToBottomRef.current || messages.length === 0) return;
     el.scrollTop = el.scrollHeight;
     setShowScrollButton(false);
   });
@@ -238,8 +238,13 @@ export function ChatPage({
       {/* Floating per-thread menu — system prompt lives here now instead
           of a permanent bar above the messages. */}
       <div className={phone
-        ? 'phone-chat-toolbar relative z-10 shrink-0 flex justify-end items-center gap-2 px-3 border-b border-line'
+        ? 'phone-chat-toolbar relative z-10 shrink-0 flex items-center gap-2 px-3 py-1 border-b border-line bg-bg'
         : 'absolute top-3 right-3 z-10 flex items-center gap-1.5'}>
+        {phone && (
+          <span className="flex-1 min-w-0 truncate font-mono text-xs text-mute">
+            {thread.title || 'New thread'}
+          </span>
+        )}
         {workspace && (
           <button
             onClick={() => setPanel(panel ? null : { tab: 'files' })}
@@ -262,7 +267,7 @@ export function ChatPage({
             mode={hasFiles ? undefined : thread.mode ?? 'chat'} onChangeMode={onChangeMode}
             workspaceUnavailable={toolsCapable ? undefined : `${toolsUnavailableReason ?? 'This model cannot use tools.'} Choose a tool-capable HTTP model before sending.`} />
         ) : (
-          <div className="max-w-3xl mx-auto px-6 pt-6 pb-6 space-y-5">
+          <div className="phone-message-list max-w-3xl mx-auto px-6 pt-6 pb-6 space-y-5">
             {(() => {
               // D10b — one persistent divider per retained compaction
               // record. Covered messages stay visible in the UI (we never
@@ -388,11 +393,11 @@ export function ChatPage({
           </div>
         )}
       </div>
-      {showScrollButton && (
+      {showScrollButton && messages.length > 0 && (
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-28 left-1/2 -translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-mute shadow-lg hover:text-text hover:border-accent/60 transition-colors"
+          className="phone-scroll-bottom absolute bottom-28 left-1/2 -translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-mute shadow-lg hover:text-text hover:border-accent/60 transition-colors"
           title="Jump to latest message"
           aria-label="Jump to latest message"
         >
@@ -423,8 +428,8 @@ export function ChatPage({
           {blockedNotice && <div className="text-err">{blockedNotice}</div>}
           {fileChangeNotice?.length ? <div className="text-warn flex items-start gap-2">
             <span className="flex-1">File changes from the removed reply remain: {fileChangeNotice.map((f) => `${f.path} (v${f.version})`).join(', ')}. Open files to review or keep editing.</span>
-            {workspace && <button onClick={() => setPanel({ tab: 'files' })} className="underline hover:text-text">files</button>}
-            <button onClick={onDismissFileChangeNotice} aria-label="Dismiss file change notice" className="hover:text-text">✕</button>
+            {workspace && <button onClick={() => setPanel({ tab: 'files' })} className="phone-min-height underline hover:text-text">files</button>}
+            <button onClick={onDismissFileChangeNotice} aria-label="Dismiss file change notice" className="phone-hit hover:text-text">✕</button>
           </div> : null}
           {pendingAttachments.length > 0 && <div className="flex items-center gap-2"><span className="text-mute shrink-0">Attaching:</span><AttachmentChips attachments={pendingAttachments} onRemove={(id) => setPendingAttachments((prev) => prev.filter((a) => a.fileId !== id))} /></div>}
           {uploadNotice?.ok.map((line) => <div key={line} className="text-ok">{line}</div>)}

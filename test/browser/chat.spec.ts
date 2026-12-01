@@ -1102,7 +1102,15 @@ test.describe('phone layout', () => {
     await drawer.getByRole('button', { name: 'Settings' }).tap();
     const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
     await expect(settings).toBeVisible();
-    await settings.getByRole('button', { name: 'esc' }).tap();
+    const closeSettings = settings.getByRole('button', { name: 'Close', exact: true });
+    const closeBox = (await closeSettings.boundingBox())!;
+    expect(closeBox.width).toBeGreaterThanOrEqual(44);
+    expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    const tabHeights = await settings.locator('.phone-settings-tabs > button').evaluateAll((buttons) =>
+      new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size,
+    );
+    expect(tabHeights).toBe(1);
+    await closeSettings.tap();
     await expect(navigation).toBeFocused();
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(navigation).toBeHidden();
@@ -1244,7 +1252,7 @@ test.describe('phone layout', () => {
     await page.getByRole('button', { name: 'Add documents', exact: true }).tap();
     const uploader = page.getByRole('dialog', { name: 'Add documents', exact: true });
     await expect(uploader).toBeVisible();
-    await uploader.getByRole('button', { name: 'esc' }).tap();
+    await uploader.getByRole('button', { name: 'Close', exact: true }).tap();
     const doc = page.getByRole('button', { name: /mobile-report-07.txt/ });
     await doc.scrollIntoViewIfNeeded();
     const list = page.locator('.phone-knowledge > div').first();
