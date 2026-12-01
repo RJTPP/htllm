@@ -28,7 +28,7 @@ flowchart TB
 | Layer | Role | Owns |
 | --- | --- | --- |
 | Pages (`src/pages/`, `src/layouts/`) | Static HTML shells: the landing page at `/` and the app at `/app`. `BaseLayout` sets the CSP, fonts and icons. | Routing, CSP, document head |
-| Components (`src/components/`) | Presentation and interaction. The `App` shell holds the navigation rail, sidebar drawer and pages. Chat contains the composer, messages, evidence, approval prompt and mode chooser. Workspace contains the Files panel, side panel viewer and cards. Knowledge, providers, settings and storage have their own folders. | UI state that is not persisted |
+| Components (`src/components/`) | Presentation and interaction. The `App` shell holds the navigation rail and sidebar (on phones, one navigation drawer instead) and the pages. Chat contains the composer, messages, evidence, approval prompt and mode chooser. Workspace contains the Files panel, side panel viewer and cards. Knowledge, providers, settings and storage have their own folders. | UI state that is not persisted |
 | Hooks (`src/hooks/`) | Glue between UI and services. `useChat` builds each request (system context, RAG, Workspace tools, budget, compaction) and streams the reply. The other hooks load and mutate threads, folders, libraries, parameters, tool support and server context. | Request assembly and streaming state |
 | Services (`src/services/`) | Behavior that is independent of React. Covers the agent loop, the Workspace and MCP tools, approvals, retrieval, uploads, add-to-library, and the regex and JS runners. | Tool execution rules, safety checks |
 | Providers (`src/providers/`) | Backend adapters behind `ChatProvider` and `EmbeddingProvider`, and the registry. | Wire formats, streaming parse, capability detection |

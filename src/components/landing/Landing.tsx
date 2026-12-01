@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { RepositoryLink } from '../ui/RepositoryLink';
 import { ShaderBackdrop } from './ShaderBackdrop';
 import { appPath } from '../../lib/base-path';
 import { getSetting, ACCENT_PRESETS, type AccentColor } from '../../data/settings';
@@ -154,12 +155,15 @@ export default function Landing() {
               : 'opacity-0 translate-y-1 pointer-events-none'
           }`}
         >
-          <button
-            onClick={goToApp}
-            className="font-mono text-sm px-7 py-3 bg-accent text-bg font-medium hover:bg-accent/90 transition-colors"
-          >
-            start →
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={goToApp}
+              className="font-mono text-sm px-7 py-3 bg-accent text-bg font-medium hover:bg-accent/90 transition-colors"
+            >
+              start →
+            </button>
+            <RepositoryLink />
+          </div>
 
           <div className="grid grid-cols-3 gap-2.5 mt-8 font-mono text-[11px] max-w-xl">
             {[

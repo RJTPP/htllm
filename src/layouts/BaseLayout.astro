@@ -5,9 +5,10 @@ import { BASE_PATH } from '../lib/base-path';
 
 interface Props {
   title: string;
+  fitViewport?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, fitViewport = false } = Astro.props;
 // Base-aware asset paths, so the site also works when hosted under a path.
 const base = BASE_PATH;
 const description = 'Private AI chat in your browser. Run a model in the browser or on your own server; your chats and files stay on this device.';
@@ -31,7 +32,7 @@ const csp = import.meta.env.DEV ? devCsp : prodCsp;
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content={`width=device-width, initial-scale=1.0${fitViewport ? ", viewport-fit=cover" : ""}`} />
   <meta http-equiv="Content-Security-Policy" content={csp} />
   <meta name="description" content={description} />
   <meta name="theme-color" content="#0a0a0a" />

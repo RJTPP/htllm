@@ -87,7 +87,7 @@ Its constraints come from that position:
 | R-7 | `src/data/db.ts` | IndexedDB schema, DB v10 |
 | R-8 | `src/layouts/BaseLayout.astro` | Production and development CSP |
 | R-9 | `test/browser/chat.spec.ts`, `eval/` | Browser scenarios and evaluation |
-| R-10 | `@mlc-ai/web-llm` 0.2.83, `@modelcontextprotocol/client` 2.2.0, `quickjs-emscripten-core` 0.32.0, `pdfjs-dist` 6.3.289, `minisearch` 7.1.2 | Pinned in `package.json` |
+| R-10 | `@mlc-ai/web-llm` 0.2.89, `@modelcontextprotocol/client` 2.2.0, `quickjs-emscripten-core` 0.32.0, `pdfjs-dist` 6.3.289, `minisearch` 7.1.2 | Pinned in `package.json` |
 
 ### 1.6 Glossary
 

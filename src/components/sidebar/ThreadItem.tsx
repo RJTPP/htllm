@@ -1,6 +1,6 @@
 import { useState, useEffect, memo } from 'react';
 import type { Thread, Folder } from '../../providers/types';
-import { Pencil, Trash2, FolderInput, FolderOpen } from 'lucide-react';
+import { Pencil, Trash2, FolderInput, FolderOpen, Ellipsis } from 'lucide-react';
 import { shortenModelId, fmtRelativeTime } from '../../lib/format';
 import { countWorkspaceFiles } from '../../data/workspace';
 
@@ -12,6 +12,8 @@ export const ThreadItem = memo(function ThreadItem({
   onDelete,
   onRename,
   onMove,
+  onMore,
+  locked = false,
 }: {
   thread: Thread;
   folders: Folder[];
@@ -20,6 +22,8 @@ export const ThreadItem = memo(function ThreadItem({
   onDelete: (id: string) => void;
   onRename: (id: string, title: string) => void;
   onMove: (id: string, folderId: string | null) => void;
+  onMore?: (opener: HTMLButtonElement) => void;
+  locked?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(thread.title);
@@ -55,6 +59,25 @@ export const ThreadItem = memo(function ThreadItem({
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setMenuPos({ x: r.right, y: r.bottom + 2 });
   };
+
+  if (onMore) {
+    return (
+      <div className={`flex items-center border-l-2 ${active ? 'border-accent bg-accent/5' : 'border-transparent'}`}>
+        <button type="button" disabled={locked} aria-current={active ? 'true' : undefined}
+          className="phone-min-height flex-1 min-w-0 px-2 text-left" onClick={() => onSelect(thread.id)}>
+          <span className="block truncate text-sm">{title}</span>
+          <span className="block truncate font-mono text-[10px] text-mute">
+            {thread.mode === 'workspace' && 'Workspace · '}
+            {thread.modelId ? shortenModelId(thread.modelId) : 'no model'} · {fmtRelativeTime(thread.updatedAt)}
+          </span>
+        </button>
+        <button type="button" aria-label={`More actions for ${title}`} disabled={locked} className="phone-hit text-mute"
+          onClick={(event) => onMore(event.currentTarget)}>
+          <Ellipsis size={17} />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div

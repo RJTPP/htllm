@@ -224,7 +224,7 @@ export function DocumentDetail({
                     ? 'Embed this document under the library’s pinned model'
                     : 'Pin an embedding model to this library first'
                 }
-                className="flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-accent/40 text-accent hover:bg-accent/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="phone-min-height flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-accent/40 text-accent hover:bg-accent/10 disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Sparkles size={11} /> embed
               </button>
@@ -232,7 +232,7 @@ export function DocumentDetail({
             <button
               onClick={onRemove}
               disabled={busy}
-              className="flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-line text-mute hover:text-err hover:border-err/40 disabled:opacity-30"
+              className="phone-min-height flex items-center gap-1 font-mono text-[10px] px-2 py-1 border border-line text-mute hover:text-err hover:border-err/40 disabled:opacity-30"
             >
               <Trash2 size={11} /> remove
             </button>

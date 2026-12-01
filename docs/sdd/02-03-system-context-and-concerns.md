@@ -88,7 +88,7 @@ analytics or remote logging.
 | C-10 | Runaway work (regex, scripts, tools) can't freeze the page. | Reliability | High | Worker deadlines (2 s regex, 3 s JS), 60 s per tool, a call cap per answer, a repeated-call stop. |
 | C-11 | Data survives upgrades and backups round-trip. | Data integrity | High | Additive DB migrations with tests; validated import; atomic thread delete with cascade. |
 | C-12 | Users understand which models can use Workspace. | Usability | Medium | Tool support from server metadata where available, plus a user override in the picker. |
-| C-13 | The UI works on narrow windows and with a keyboard. | Usability, accessibility | Medium | Drawer below 768 px; dialogs with focus return and Escape; labeled controls. |
+| C-13 | The UI works on phones and narrow windows, and with a keyboard. | Usability, accessibility | Medium | Phone layout with a navigation drawer, 44 px touch targets and a keyboard-aware composer; dialogs with focus return and Escape; labeled controls. |
 | C-14 | Answers in Workspace are grounded and cited. | Quality | Medium (tracked, not gating) | The live eval is recorded per model (reference R-4). |
 
 ### 3.3 Non-Functional Targets (Recommended)

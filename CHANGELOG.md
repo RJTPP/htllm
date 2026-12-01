@@ -4,6 +4,18 @@ All notable changes to htllm are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-01
+
+### Changed
+
+- **Phones:** a redesigned phone layout. One navigation drawer holds the pages and the
+  chat list; the composer stays above the on-screen keyboard, and Return adds a line
+  break; modals become sheets; Knowledge shows one pane at a time. Links to the GitHub
+  repository were added. ([#100](https://github.com/RJTPP/htllm/pull/100))
+- **In-browser models:** web-llm upgraded from 0.2.83 to 0.2.89, adding newer models to the
+  picker (Gemma 4 E2B, MiniCPM5, SmolLM3, LFM2.5).
+  ([#101](https://github.com/RJTPP/htllm/pull/101))
+
 ## [1.0.0] - 2026-11-23
 
 The first public release. Everything below is new.
@@ -68,4 +80,5 @@ The first public release. Everything below is new.
 - **Hosting:** at `https://htllm.rjtpp.com`, on its own origin, and as an offline zip
   for any static server.
 
+[1.1.0]: https://github.com/RJTPP/htllm/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RJTPP/htllm/releases/tag/v1.0.0

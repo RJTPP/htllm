@@ -16,7 +16,7 @@
 | C-10 Runaway work bounded | D-29, AD-24 | 3.3, 5.9 | E-2, E-11 | Unit: sandbox deadline and memory; browser: runaway grep. |
 | C-11 Data integrity | AD-4, AD-27 | 5.6 | E-13 | Unit: migrations, cascade, import validation. |
 | C-12 Which models can use Workspace | D-13, D-23 | 5.8 | E-8, E-14 | Unit: tool support detection; browser: no-tools model refused. |
-| C-13 Narrow windows, keyboard | AD-28 | 5.3 | E-14 | Browser: phone-size drawer, dialog focus. |
+| C-13 Phones, narrow windows, keyboard | AD-28 | 5.3 | E-14 | Browser: phone drawer, composer, Knowledge and modal scenarios at phone sizes, dialog focus. |
 | C-14 Grounded answers | D-15, D-16, D-18 | 5.7 | E-3, E-6 | Live eval (tracked, R-4). |
 
 ### 7.2 Coverage and Gaps
@@ -31,7 +31,7 @@
 | Research answers in Workspace often cite nothing (eval R03–R05 on Gemma 4). | Quality | Maintainer | Prompt work, measured with the live eval. |
 | Multi-turn answer quality with stubbed tool results. | Unmeasured | Owner | Check a long research chat by hand. |
 | Chat-mode Automatic RAG in the live eval. | Not run in the 2026-11-23 baseline (no embedding model loaded). | Owner | Run with an embedding model. |
-| WebLLM in Workspace. | Deferred | Owner | Needs web-llm 0.2.85+ and custom tool-call parsing (§8.2). |
+| WebLLM in Workspace. | Deferred | Owner | web-llm is now 0.2.89, so `structural_tag` is available; still needs custom tool-call parsing and a live test (§8.2). |
 | Cross-tab coordination. | Deferred | — | Only if users report conflicts. |
 
 ## 8. Design Rationale
@@ -78,7 +78,7 @@ cite them.
 The 1.0.0 work added, with the owner's approval:
 - a system context line: today's date, and in Chat mode a note that the chat has no tools;
 - "Add to library" from the Files panel;
-- the narrow-window drawer;
+- the narrow-window drawer (since redesigned as the phone layout, AD-28);
 - self-hosted fonts;
 - the icon set;
 - QuickJS `run_js`.
@@ -114,7 +114,7 @@ AD-19 carry over from v0.2.0 where they still hold, and AD-20 onward are new.
 | AD-30 | Within one answer's tool loop, reasoning is sent back under the field it arrived in (`reasoning_content` or `reasoning`). | Servers disagree: Ollama reads only `reasoning`; llama.cpp, and LM Studio with Gemma, use `reasoning_content`; DeepSeek-style endpoints reject tool-call turns without it. Replaying under one fixed name silently drops reasoning on some servers. | The field is stored per message. Live checks covered LM Studio only (§7.2). |
 | AD-31 | The hosted copy has its own origin, the subdomain `htllm.rjtpp.com`, rather than a path under `rjtpp.com`. Its DNS record is DNS-only, not proxied. | IndexedDB, and with it keys, chats and files, is shared by everything on one origin. The owner's other Pages sites live under `rjtpp.com/…`. A proxy could also change pages or inject scripts, and it gets in the way of GitHub's certificate. | One DNS record and a Pages setting. A copy hosted elsewhere should also get its own origin. |
 | AD-27 | Thread delete is one transaction covering messages, summaries, workspace files and versions. | No orphans after a partial failure. | Larger transactions. |
-| AD-28 | Below 768 px the chat list becomes a drawer and status chips hide. | Phones and narrow windows. | Two layouts to test (there is a browser scenario). |
+| AD-28 | A phone layout applies below 768 px wide, and on landscape phones (touch, at most 960 × 500): one navigation drawer replaces the rail and sidebar, touch targets are 44 px, modals become sheets, Knowledge shows one pane at a time, and Return in the composer adds a line break (Send sends). | Phones need reachable controls and a composer that stays above the on-screen keyboard. A breakpoint alone misses landscape phones. | Two layouts to test; phone styles are scoped to `[data-phone-layout]` so desktop can't change. Checked on a real phone by the owner before 1.1.0. |
 | AD-29 | Fonts (Geist, JetBrains Mono) are self-hosted as woff2 and never inlined as `data:` URLs. | No third-party request; works offline from the zip; `font-src 'self'` holds. | About 11 font files in `dist/`. |
 
 AD-7, AD-8 and AD-12 from v0.2.0 are folded into others or are conventions recorded in
@@ -130,7 +130,7 @@ AD-7, AD-8 and AD-12 from v0.2.0 are folded into others or are conventions recor
 | Chat vs Workspace per chat (D-2, D-3) | One mode with a tools toggle (v1) | Users could flip mid-chat into states the model can't handle. The v1 eval compared RAG with an agent, which mixed two strategies. A locked mode keeps history consistent. |
 | Workspace as a store (AD-22) | A filesystem library (ZenFS, memfs, OPFS) or `just-bash` | More bundle and CSP risk for features we don't need (shell, processes). |
 | `run_js` in QuickJS in a worker (AD-24) | A sandboxed iframe with its own CSP; Pyodide; `new Function` | The iframe path needs an `<iframe sandbox>` document with its own policy, and some browser behavior is unverified. Pyodide is very large, and its interrupt needs `SharedArrayBuffer`, which needs headers. `new Function` is forbidden by the CSP and has full page access. QuickJS gives an interpreter-level boundary with deadline and memory limits for 232 KB gzipped. |
-| Workspace for WebLLM (D-13) | web-llm 0.2.83 native `tools` | It works for five 7–8B Hermes models only, forces every reply into a JSON array of calls, rejects custom system prompts, and fits one or two rounds in 4k context. A workable route is custom parsing with `structural_tag`, which needs 0.2.85+; it is deferred. |
+| Workspace for WebLLM (D-13) | web-llm native `tools` | As checked on 0.2.83, it works for five 7–8B Hermes models only, forces every reply into a JSON array of calls, rejects custom system prompts, and fits one or two rounds in 4k context. A workable route is custom parsing with `structural_tag` (0.2.85+; the app now ships 0.2.89); it is deferred. |
 | Tool support detection (D-23) | Trust every HTTP model; or keep a hard-coded allowlist | Trusting fails with unclear errors on models without tools. An allowlist goes stale. Server metadata plus a user override covers both cases. |
 | On-demand search in Workspace (D-15) | Inject Automatic RAG in Workspace too | It wastes context and duplicates what `search` gives on demand. |
 | Native OpenAI and Anthropic providers | Direct API clients | Their APIs refuse browser CORS; the OpenAI-compatible provider covers CORS-enabled gateways. |

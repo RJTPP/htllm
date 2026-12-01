@@ -7,6 +7,7 @@ import { Modal } from '../ui/Modal';
 import { Badge } from '../ui/Badge';
 import { Dot } from '../ui/Dot';
 import { ParamControls } from '../providers/ParamControls';
+import { RepositoryLink } from '../ui/RepositoryLink';
 import { ProviderLogo } from '../ui/ProviderLogo';
 import { ImportExport } from './ImportExport';
 import { ProviderConfig } from './ProviderConfig';
@@ -301,18 +302,20 @@ export function SettingsModal({
 
   return (
     <Modal open={open} onClose={onClose} title="Settings" width="max-w-3xl" stableHeight>
-      <div className="flex flex-wrap border-b border-line">
-        {TABS.map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => onTabChange(id)}
-            className={`font-mono text-[11px] px-4 py-2.5 border-r border-line ${
-              tab === id ? 'text-accent bg-accent/5' : 'text-mute hover:text-text'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="phone-scroll-strip-wrap phone-settings-tabs-wrap">
+        <div className="phone-scroll-strip phone-settings-tabs flex flex-wrap border-b border-line">
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => onTabChange(id)}
+              className={`font-mono text-[11px] px-4 py-2.5 border-r border-line ${
+                tab === id ? 'text-accent bg-accent/5' : 'text-mute hover:text-text'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === 'templates' && (
@@ -349,7 +352,7 @@ export function SettingsModal({
                       rows={3}
                       className="w-full bg-bg border border-line focus:border-accent/60 focus:outline-none px-2 py-1.5 text-[12px] resize-none"
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="phone-wrap-row flex items-center gap-2">
                       <button
                         onClick={() => saveEdit(t.id)}
                         disabled={!editDraft.title.trim()}
@@ -491,7 +494,7 @@ export function SettingsModal({
             <div className="font-mono text-[10px] text-mute uppercase tracking-widest mb-2">
               thread naming
             </div>
-            <div className="flex gap-1.5">
+            <div className="phone-segmented flex gap-1.5">
               {(
                 [
                   ['trim', 'Trim first message'],
@@ -544,7 +547,7 @@ export function SettingsModal({
             <div className="font-mono text-[10px] text-mute uppercase tracking-widest mb-2">
               compression
             </div>
-            <div className="flex gap-1.5">
+            <div className="phone-segmented flex gap-1.5">
               {(
                 [
                   ['auto', 'Auto-compact'],
@@ -667,6 +670,7 @@ export function SettingsModal({
             messages, files, settings and API keys live only in this browser's IndexedDB,
             and messages go only to the model you choose.
           </p>
+          <RepositoryLink />
           <div className="font-mono text-[11px] border-t border-line pt-3 space-y-1">
             <div>
               <span className="text-mute">runtime</span> · WebLLM · WebGPU
@@ -703,7 +707,7 @@ export function SettingsModal({
                 <div className="font-mono text-[10px] text-mute">
                   Type <span className="text-err">reset</span> to confirm.
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="phone-wrap-row flex items-center gap-2">
                   <input
                     autoFocus
                     value={resetText}

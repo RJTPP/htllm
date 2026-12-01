@@ -52,7 +52,8 @@ export function ThreadMenu({
         type="button"
         onClick={() => setMenuOpen((o) => !o)}
         title="Thread options"
-        className={`flex items-center justify-center w-7 h-7 border border-line bg-surface/80 backdrop-blur-sm transition-colors ${
+        aria-label="Thread options"
+        className={`phone-hit flex items-center justify-center w-7 h-7 border border-line bg-surface/80 backdrop-blur-sm transition-colors ${
           menuOpen ? 'text-accent border-accent/50' : 'text-mute hover:text-text'
         }`}
       >
@@ -63,14 +64,14 @@ export function ThreadMenu({
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-1 min-w-44 border border-line bg-surface shadow-lg z-30">
+        <div className="phone-thread-menu-popover absolute right-0 top-full mt-1 min-w-44 border border-line bg-surface shadow-lg z-30">
           <button
             type="button"
             onClick={() => {
               setMenuOpen(false);
               setPromptOpen(true);
             }}
-            className="w-full flex items-center gap-2 px-3 py-2 text-left font-mono text-[12px] text-text hover:bg-surface2"
+            className="phone-min-height w-full flex items-center gap-2 px-3 py-2 text-left font-mono text-[12px] text-text hover:bg-surface2"
           >
             <FileText size={12} className="text-mute shrink-0" />
             <span className="flex-1">System prompt</span>

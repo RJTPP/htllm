@@ -57,26 +57,28 @@ export function ProviderTabbedModal({
       width={width}
       stableHeight={stableHeight}
     >
-      <div className="flex flex-col min-h-0 h-full">
+      <div className="phone-tabbed-modal flex flex-col min-h-0 h-full">
         {/* Tab bar — sticky so it stays put while the model list scrolls.
             position: sticky inside the Modal's scroll container works here
             because the Modal body is the scroll area. */}
-        <div className="sticky top-0 z-20 flex border-b border-line bg-bg overflow-x-auto">
-          {tabs.map((t) => {
-            const active = t.id === activeTabId;
-            return (
-              <button
-                key={t.id}
-                onClick={() => onTabChange(t.id)}
-                className={`flex items-center gap-1.5 font-mono text-[11px] px-4 py-2.5 border-r border-line whitespace-nowrap ${
-                  active ? 'text-accent bg-accent/5' : 'text-mute hover:text-text'
-                }`}
-              >
-                {t.logoId && <ProviderLogo providerId={t.logoId} size={13} />}
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
+        <div className="phone-scroll-strip-wrap sticky top-0 z-20 bg-bg">
+          <div className="phone-scroll-strip flex border-b border-line bg-bg overflow-x-auto">
+            {tabs.map((t) => {
+              const active = t.id === activeTabId;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => onTabChange(t.id)}
+                  className={`phone-min-height shrink-0 flex items-center gap-1.5 font-mono text-[11px] px-4 py-2.5 border-r border-line whitespace-nowrap ${
+                    active ? 'text-accent bg-accent/5' : 'text-mute hover:text-text'
+                  }`}
+                >
+                  {t.logoId && <ProviderLogo providerId={t.logoId} size={13} />}
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Tab body — consumer renders the active panel here. */}

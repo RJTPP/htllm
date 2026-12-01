@@ -41,7 +41,7 @@ Trust boundaries:
 
 | Subsystem | Responsibility | Main parts |
 | --- | --- | --- |
-| App shell | Navigation, chat list (a drawer below 768 px), command palette, settings, storage page. | `App`, `NavRail`, `Sidebar`, `CommandPalette`, `SettingsModal`, `StorageManager` |
+| App shell | Navigation, chat list, command palette, settings, storage page. On phones, a navigation drawer holds the pages and the chat list, and modals become full-width sheets. | `App`, `NavRail`, `MobileDrawer`, `Sidebar`, `CommandPalette`, `SettingsModal`, `StorageManager` |
 | Chat | Composer, mode chooser, message rendering with thinking, evidence and citations, approval prompt, compaction dividers. | `ChatPage`, `Composer`, `MessageView`, `MessageBody`, `MessageEvidence`, `ToolApproval` |
 | Request engine | Builds each request and streams the reply. Covers system context, Automatic RAG, budget and compaction, Workspace setup, and the agent loop. | `useChat`, `services/agent`, `lib/compact`, `lib/conversation-budget`, `lib/system-context` |
 | Workspace | Per-chat files, tools and functions, uploads, presented files, viewer with versions, Files list, add-to-library. | `services/workspace-tools`, `workspace-upload`, `library-add`, `js-runner`, `regex-runner`, `data/workspace`, `components/workspace/*` |

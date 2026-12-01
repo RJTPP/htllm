@@ -25,9 +25,9 @@ export function EmptyState({
   workspaceUnavailable?: string;
 }) {
   return (
-    <div className="max-w-2xl mx-auto py-10 px-6">
+    <div className="phone-empty-wrap max-w-2xl mx-auto py-10 px-6">
       <div className="border border-line bg-surface">
-        <div className="px-6 py-5 border-b border-line">
+        <div className="phone-empty-section px-6 py-5 border-b border-line">
           <div className="font-mono text-[10px] text-accent uppercase tracking-widest mb-2">
             readme
           </div>
@@ -40,7 +40,7 @@ export function EmptyState({
             proxy requests to another machine. Conversations are stored in this browser.
           </p>
         </div>
-        <div className="grid grid-cols-3 divide-x divide-line font-mono text-[11px]">
+        <div className="phone-empty-steps grid grid-cols-3 divide-x divide-line font-mono text-[11px]">
           {[
             ['1 · mode', 'Chat for conversation; Workspace for reading and writing files.'],
             ['2 · pick', 'Choose a browser model or configure an HTTP provider.'],
@@ -53,8 +53,8 @@ export function EmptyState({
           ))}
         </div>
         {mode && onChangeMode && (
-          <div className="px-6 py-4 border-t border-line">
-            <div role="radiogroup" aria-label="Chat mode" className="grid grid-cols-2 gap-2">
+          <div className="phone-empty-section px-6 py-4 border-t border-line">
+            <div role="radiogroup" aria-label="Chat mode" className="phone-empty-modes grid grid-cols-2 gap-2">
               {MODES.map(({ id, label, icon: Icon, purpose }) => {
                 const selected = mode === id;
                 return (
@@ -83,7 +83,7 @@ export function EmptyState({
             )}
           </div>
         )}
-        <div className="px-6 py-4 border-t border-line">
+        <div className="phone-empty-section px-6 py-4 border-t border-line">
           {modelReady && model ? (
             <div className="font-mono text-[11px] text-ok">
               ✓ {shortenModelId(model)} ready — type below to begin.
@@ -91,7 +91,7 @@ export function EmptyState({
           ) : (
             <button
               onClick={onOpenPicker}
-              className="font-mono text-[11px] px-3 py-1.5 border border-accent/60 text-accent hover:bg-accent/10"
+              className="phone-min-height font-mono text-[11px] px-3 py-1.5 border border-accent/60 text-accent hover:bg-accent/10"
             >
               choose a model →
             </button>
