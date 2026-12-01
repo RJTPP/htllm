@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Database, HardDrive, MessageCircle, Settings, X } from 'lucide-react';
 import type { NavPage } from './NavRail';
+import { RepositoryLink } from '../ui/RepositoryLink';
 
 // A browser can skip transitionend when a transition gets interrupted.
 const EXIT_FALLBACK_MS = 200;
@@ -66,7 +67,7 @@ export function MobileDrawer({ page, onNavigate, onSettings, onClose, children }
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return;
-        const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
+        const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]')]
           .filter((element) => element.getClientRects().length > 0);
         const first = focusable[0];
         const last = focusable.at(-1);
@@ -98,6 +99,7 @@ export function MobileDrawer({ page, onNavigate, onSettings, onClose, children }
         </button>
         {children(dismiss)}
         <nav aria-label="Utilities" className="shrink-0 border-t border-line flex flex-wrap">
+          <RepositoryLink className="phone-drawer-link w-full border-b border-line" />
           <button className="phone-drawer-link flex-1" aria-current={page === 'storage' ? 'page' : undefined} onClick={() => dismiss(() => onNavigate('storage'))}>
             <HardDrive size={16} /> Storage
           </button>

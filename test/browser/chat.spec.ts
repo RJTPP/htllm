@@ -310,6 +310,9 @@ test('the landing page opens the app under the site base path, and every request
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
   const appReady = page.getByRole('heading', { name: 'WebGPU is not available' });
   await page.goto('./');
+  const repository = page.getByRole('link', { name: 'View on GitHub' });
+  await expect(repository).toHaveAttribute('href', 'https://github.com/RJTPP/htllm');
+  await expect(repository.locator('svg')).toBeVisible();
   await page.getByRole('button', { name: 'start →' }).click();
   await expect(page).toHaveURL(`${baseURL}app`);
   await expect(appReady).toBeVisible();
@@ -317,6 +320,21 @@ test('the landing page opens the app under the site base path, and every request
   await page.goto('./');
   await expect(page).toHaveURL(`${baseURL}app`);
   await expect(appReady).toBeVisible();
+  const rail = page.getByRole('navigation');
+  const railRepository = rail.getByRole('link', { name: 'View on GitHub' });
+  const settings = rail.getByRole('button', { name: 'Settings', exact: true });
+  await expect(railRepository).toHaveAttribute('href', 'https://github.com/RJTPP/htllm');
+  const settingsIconColor = await settings.locator('svg').evaluate((icon) => getComputedStyle(icon).stroke);
+  const githubIcon = railRepository.locator('svg');
+  await expect(githubIcon).toHaveCSS('fill', settingsIconColor);
+  await railRepository.hover();
+  await expect(githubIcon).not.toHaveCSS('fill', settingsIconColor);
+  const row = (await railRepository.boundingBox())!;
+  expect(row.y + row.height).toBeLessThanOrEqual((await settings.boundingBox())!.y);
+  await settings.click();
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  await dialog.getByRole('button', { name: 'About', exact: true }).click();
+  await expect(dialog.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/RJTPP/htllm');
   expect(outside).toEqual([]);
 });
 test('HTTP chat works without WebGPU and sanitizes output under production CSP', async ({ page }) => {
@@ -1060,13 +1078,25 @@ test.describe('phone layout', () => {
   });
 
   test('drawer stays available without WebGPU and desktop keeps its rail', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true }));
     await page.goto('app');
     await expect(page.getByRole('heading', { name: 'WebGPU is not available' })).toBeVisible();
     const navigation = page.getByRole('button', { name: 'Open navigation' });
     await navigation.tap();
     const drawer = page.getByRole('dialog', { name: 'App navigation' });
-    await drawer.getByRole('button', { name: 'Storage' }).tap();
+    const utilities = drawer.getByRole('navigation', { name: 'Utilities' });
+    const repository = utilities.getByRole('link', { name: 'View on GitHub' });
+    const storage = utilities.getByRole('button', { name: 'Storage' });
+    await expect(repository).toBeVisible();
+    await expect(repository).toHaveAttribute('href', 'https://github.com/RJTPP/htllm');
+    const row = (await repository.boundingBox())!;
+    expect(row.width).toBeCloseTo((await utilities.boundingBox())!.width, 0);
+    expect(row.y + row.height).toBeLessThanOrEqual((await storage.boundingBox())!.y);
+    await storage.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(repository).toBeFocused();
+    await storage.tap();
     await expect(page.getByRole('heading', { name: 'Storage', exact: true })).toBeVisible();
     await navigation.tap();
     await drawer.getByRole('button', { name: 'Settings' }).tap();

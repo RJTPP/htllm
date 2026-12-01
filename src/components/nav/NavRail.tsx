@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { MessageCircle, Database, HardDrive, Settings } from 'lucide-react';
+import { RepositoryLink } from '../ui/RepositoryLink';
 
 export type NavPage = 'chat' | 'knowledge' | 'storage';
 
@@ -40,6 +41,10 @@ export function NavRail({
           </button>
         ))}
       </div>
+      <RepositoryLink
+        label="GitHub"
+        className="flex flex-col items-center gap-1 py-2 w-[52px] border border-transparent font-mono text-[9px] text-mute hover:text-text hover:bg-surface2 focus-visible:outline focus-visible:outline-accent"
+      />
       <button
         onClick={onOpenSettings}
         className="flex flex-col items-center gap-1 py-2 w-[52px] border border-transparent text-mute hover:text-text hover:bg-surface2"

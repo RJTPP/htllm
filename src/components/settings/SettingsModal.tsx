@@ -7,6 +7,7 @@ import { Modal } from '../ui/Modal';
 import { Badge } from '../ui/Badge';
 import { Dot } from '../ui/Dot';
 import { ParamControls } from '../providers/ParamControls';
+import { RepositoryLink } from '../ui/RepositoryLink';
 import { ProviderLogo } from '../ui/ProviderLogo';
 import { ImportExport } from './ImportExport';
 import { ProviderConfig } from './ProviderConfig';
@@ -667,6 +668,7 @@ export function SettingsModal({
             messages, files, settings and API keys live only in this browser's IndexedDB,
             and messages go only to the model you choose.
           </p>
+          <RepositoryLink />
           <div className="font-mono text-[11px] border-t border-line pt-3 space-y-1">
             <div>
               <span className="text-mute">runtime</span> · WebLLM · WebGPU
