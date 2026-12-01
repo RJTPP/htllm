@@ -4,6 +4,13 @@ All notable changes to htllm are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Version in the app:** Settings → About shows the app version, linked to its release
+  notes. It's fixed at build time; the app never checks for updates on its own.
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed
