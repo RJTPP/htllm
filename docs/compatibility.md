@@ -17,7 +17,7 @@ served on `localhost`.
 | One real MCP tool with approval | `@modelcontextprotocol/server-everything` 2.2.1 over Streamable HTTP on `localhost:3001` | Reported working by the owner (approval prompt and result not separately recorded). |
 | In-browser WebLLM chat | `@mlc-ai/web-llm` 0.2.83, `Qwen2.5-0.5B-Instruct-q4f16_1-MLC` (the first Qwen2.5 0.5B Q4 option), production build on `localhost` | Passed (run by the owner): the model loaded on WebGPU and replied in a Chat-mode chat. |
 | In-browser WebLLM after the upgrade | `@mlc-ai/web-llm` 0.2.89, desktop Chrome with Apple Metal | Passed (owner, PR #101): SmolLM2 135M `q0f32` ran on 0.2.83 and 0.2.89 with no weight re-download; LFM2.5 350M `q4f32_1` downloaded and replied from a fresh cache. |
-| Phone layout | Chrome touch emulation at 320×568, 390×844, 412×915 and 844×390; WebKit at phone size | Passed (owner, PR #100). Physical iPhone Safari and Android Chrome keyboards are not verified. |
+| Phone layout | Chrome touch emulation at 320×568, 390×844, 412×915 and 844×390; WebKit at phone size | Passed (owner, PR #100), and checked by the owner on a real phone before 1.1.0. |
 
 ### From the hosted site (`https://htllm.rjtpp.com`, release `v1.0.0`)
 
